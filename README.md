@@ -24,6 +24,14 @@
 
 A **persona** is a versioned Git definition of a domain, its teams, and the playbooks they use. It also carries shared data definitions, rules, and evals. The **runtime** verifies those definitions and binds workspace resources. The **agent harness** runs the agent loop and coordinates model calls and tool use.
 
+## Introduction video
+
+Watch the 6:47 Introduction to **Agent Factory 101**: how a reusable AI skill fits into the bigger picture of playbooks, teams, goals, connectors, and human review.
+
+https://github.com/user-attachments/assets/3e2072e6-ddf7-4eb7-880c-3b65f220df73
+
+[Continue with Build Your First AI Skill at Bola Academy](https://gabrieloperator.com/persona/bola/courses/first-ai-skill).
+
 ## Quickstart
 
 1. **Inspect an example persona.** Meeting desk includes an ontology, a Studio team, a calendar connector requirement, and playbooks for drafting and publishing a meeting summary. [Meeting desk files](public/examples/meeting-desk)
