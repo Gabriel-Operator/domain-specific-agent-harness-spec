@@ -1,0 +1,23 @@
+---
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const courseHref = 'https://gabrieloperator.com/persona/bola/courses/first-ai-skill';
+const videoSrc = 'https://gabrieloperator.com/api/public-academy/bola/courses/first-ai-skill/trailer/video';
+---
+
+<figure class="architecture-video">
+  <video controls playsinline preload="metadata" poster={`${base}/introduction-poster.webp`} aria-label="Agent Factory 101 Introduction">
+    <source src={videoSrc} type="video/mp4" />
+    <p><a href={videoSrc}>Watch the Introduction video</a>.</p>
+  </video>
+  <figcaption>
+    <span>Agent Factory 101 · Introduction · 6:47</span>
+    <a href={courseHref}>Take the full course: Build Your First AI Skill →</a>
+  </figcaption>
+</figure>
+
+<style>
+  .architecture-video { margin: 1.5rem 0; }
+  video { display: block; width: 100%; aspect-ratio: 16 / 9; border: 1px solid var(--sl-color-gray-5); border-radius: .65rem; background: #162f3b; }
+  figcaption { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .75rem 1.5rem; padding-top: .8rem; font-size: .9rem; }
+  figcaption a { font-weight: 600; }
+</style>
