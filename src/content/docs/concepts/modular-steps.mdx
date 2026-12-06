@@ -93,6 +93,9 @@ The root owns order, `dependsOn`, `inputMappings`, final outputs and `revisionTa
 | `steps/<id>/…` | `agent/<id>/…` |
 | `metadata/agent-info.json` | `agent/agent-info.json` |
 | `metadata/agent-workflow.json` | `agent/agent-workflow.json` |
+| `fixtures/…` | `evals/fixtures/…` |
+
+Fixtures belong with the evals they serve, so a skill's recorded examples sit in `evals/fixtures/`. A package that still keeps them in a top-level `fixtures/` folder loads as before, and a graph's manifest names whichever path the file has.
 
 A root may reference `agent/<id>/step.json` or `steps/<id>/step.json`; a loader must accept both. A playbook keeps the layout it has until it is migrated, and a step added to a playbook in the earlier layout joins `steps/`, so one package never mixes the two. The `/steps/<id>/<field>` strings in `inputMappings` and `finalOutputMappings` are JSON pointers into the run's state, not folders. They do not change.
 

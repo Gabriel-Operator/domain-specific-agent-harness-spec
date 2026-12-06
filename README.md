@@ -103,9 +103,11 @@ persona-lane/
         │   ├── shared/
         │   └── page/
         └── evals/
+            ├── evals.json        # Whole-workflow test cases
+            └── fixtures/         # The recorded examples those cases and the steps' cases use
 ```
 
-Inside `skills/`, each structured playbook's skill keeps its steps and its two agent files together in `agent/`. [Modular steps](https://gabriel-operator.github.io/domain-specific-agent-harness-spec/concepts/modular-steps/) explains what every file in it means. Packages written before this layout used `steps/` and `metadata/` and still load.
+Inside `skills/`, each structured playbook's skill keeps its steps and its two agent files together in `agent/`, and its recorded examples (fixtures) with its evals, in `evals/fixtures/`. [Modular steps](https://gabriel-operator.github.io/domain-specific-agent-harness-spec/concepts/modular-steps/) explains what every file in it means. Packages written before this layout used `steps/` and `metadata/`, and kept their fixtures in a top-level `fixtures/` folder. They still load.
 
 The [folder reference](https://gabriel-operator.github.io/domain-specific-agent-harness-spec/specification/#1-folder-structure-) explains which files each profile uses and which resources belong to the workspace. The [implementation guide](src/content/docs/implementation.mdx) maps the architecture to the files and includes example JSON.
 

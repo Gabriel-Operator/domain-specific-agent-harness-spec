@@ -51,10 +51,14 @@ A persona is defined in a Git repository. The files below cover the root definit
         - notion/
         - shared/
         - page/
-      - evals/ Whole-workflow cases
+      - evals/ The skill's test material
+        - evals.json Whole-workflow cases
+        - fixtures/ Recorded examples the cases use. Each step keeps its own in its evals/fixtures/
   - tests/ Optional acceptance tests
 
 </FileTree>
+
+A skill keeps its recorded examples, its fixtures, inside its evals: `evals/fixtures/` at the skill root, and `agent/<step-id>/evals/fixtures/` for one step. A skill that runs a graph lists its fixtures in the manifest, and each listed path points into `evals/fixtures/`. A package written before this layout keeps them in a top-level `fixtures/` folder. A loader MUST accept both, and an author SHOULD use one of them for a whole package.
 
 Every linked definition under `references/` is its own Git repository, linked directly from the persona. A linked repository MUST NOT link further repositories of its own. Gabriel’s authoring graph can also describe linked team agents and surfaces, for example under `references/team-agents/`, `references/landing-pages/`, and `references/chat-apps/`. The portable registry imports workflows, pipelines, and lists.
 

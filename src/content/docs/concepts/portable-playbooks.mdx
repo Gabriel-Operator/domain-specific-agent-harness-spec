@@ -65,7 +65,7 @@ This profile uses an npm archive and the `gabriel-package.json` manifest. Its `r
     fixtures/
 ```
 
-A single-playbook export includes at most one owned Agent Skill. Its files are siblings of `playbook.json`. External skills named in `runtime.skills` resolve separately from their pins. `agent/agent-info.json` describes the agent’s name, objective, and completion criteria. `agent/agent-workflow.json` is a versioned reference with `{"schemaVersion":1,"entry":"playbook.json"}`. The entry resolves from the package root. The harness executes the definition in `playbook.json`. The same `agent/` folder holds the step folders of a playbook that keeps its steps in folders (see [Modular steps](../modular-steps/)). A package written before this layout carries these two files in `metadata/` and its steps in `steps/`; an importer accepts both. A supported version 1 graph can also carry its executable graph assets under `graph/`.
+A single-playbook export includes at most one owned Agent Skill. Its files are siblings of `playbook.json`. External skills named in `runtime.skills` resolve separately from their pins. `agent/agent-info.json` describes the agent’s name, objective, and completion criteria. `agent/agent-workflow.json` is a versioned reference with `{"schemaVersion":1,"entry":"playbook.json"}`. The entry resolves from the package root. The harness executes the definition in `playbook.json`. The same `agent/` folder holds the step folders of a playbook that keeps its steps in folders (see [Modular steps](../modular-steps/)). A package written before this layout carries these two files in `metadata/`, its steps in `steps/` and its recorded examples in a top-level `fixtures/` folder; an importer accepts both. The examples now sit in `evals/fixtures/`, beside the evals that use them. A supported version 1 graph can also carry its executable graph assets under `graph/`.
 
 ### Use as a standalone Agent Skill
 
@@ -77,7 +77,7 @@ A dependency pin identifies a registry, scoped package name, exact version, and 
 
 ### Legacy playbooks
 
-A reader also accepts entries that name a legacy `skills/<name>` folder. The workflow and owned skill resolve from the pinned release in either layout. Eval fixture files use `evals/fixtures/` in new skills. Gabriel also loads legacy `evals/files/` paths while replaying saved cases. A team can pin a version 1 or version 2 release when the destination supports its declared contract. Adopting a different profile requires a new reviewed revision. Review the executable, skill files, requirements, and lifecycle hooks as part of migration. Existing runs retain the revision and bindings recorded for them. Graphs or commands with different execution semantics require a compatible runtime or an explicit conversion.
+A reader also accepts entries that name a legacy `skills/<name>` folder. The workflow and owned skill resolve from the pinned release in either layout. Fixture files use `evals/fixtures/` in new skills, and a graph's manifest lists those paths. A graph published with a top-level `fixtures/` folder keeps working. Gabriel also loads legacy `evals/files/` paths while replaying saved cases. A team can pin a version 1 or version 2 release when the destination supports its declared contract. Adopting a different profile requires a new reviewed revision. Review the executable, skill files, requirements, and lifecycle hooks as part of migration. Existing runs retain the revision and bindings recorded for them. Graphs or commands with different execution semantics require a compatible runtime or an explicit conversion.
 
 ## External skills
 
@@ -103,7 +103,7 @@ Before adopting a dependency, the harness should make its source, license, files
 
 ### References and assets
 
-References contain material the agent can consult. Assets can include templates, schemas, and fixtures. Resolve a requested path relative to the pinned skill root and reject paths outside it. A runtime can load files on demand within the run’s allowed scope. Live records and connector data are accessed through authorized workspace services. [Playbook skill files](../playbooks/#required-and-optional-files)
+References contain material the agent can consult. Assets can include templates and schemas. Keep recorded examples in `evals/fixtures/`. Resolve a requested path relative to the pinned skill root and reject paths outside it. A runtime can load files on demand within the run’s allowed scope. Live records and connector data are accessed through authorized workspace services. [Playbook skill files](../playbooks/#required-and-optional-files)
 
 ### Review and run scripts
 

@@ -40,7 +40,7 @@ The executable definition and skill contents are identified by the package profi
 | `references/` | Supporting instructions or reference data the agent can load when needed. |
 | `assets/` | Templates, examples, and other resources addressed relative to the skill root. |
 | `scripts/` and `runtime.scripts` | Script files and explicit declarations of when and how the harness may invoke them. |
-| `evals/evals.json` and `evals/fixtures/` | Test inputs, expected behavior and the data used to replay cases. |
+| `evals/evals.json` and `evals/fixtures/` | Test inputs, expected behavior and the data used to replay cases. The recorded examples (fixtures) live here. A package written before this layout keeps them in a top-level `fixtures/` folder and still loads. |
 
 The [Agent Skills specification](https://agentskills.io/specification) defines the skill folder. The playbook profile defines how the harness binds that folder to the executable and governs scripts. [Portable playbook definition](../portable-playbooks/#the-playbook-definition) · [Evals](../evals/)
 
