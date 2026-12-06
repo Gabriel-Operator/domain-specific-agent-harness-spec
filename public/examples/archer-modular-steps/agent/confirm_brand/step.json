@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "definition": {
+    "title": "Confirm the brand identity",
+    "outputFields": {
+      "brand": "/brand"
+    },
+    "requiresApproval": true,
+    "type": "review",
+    "review": {
+      "kind": "input_confirmation"
+    }
+  },
+  "processing": {
+    "scripts": []
+  }
+}

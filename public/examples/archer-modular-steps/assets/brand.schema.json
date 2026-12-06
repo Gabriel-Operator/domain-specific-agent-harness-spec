@@ -1,0 +1,273 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Brand identity",
+  "description": "The brand as its public website shows it. Same fields as Archer's Brand identity playbook in Gabriel.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "restaurantName",
+    "accountType",
+    "logoAssetIds",
+    "palette",
+    "typography",
+    "photographyStyle",
+    "compositionStyle",
+    "layoutStyle",
+    "toneOfVoice",
+    "recurringLanguage",
+    "visualMotifs"
+  ],
+  "properties": {
+    "restaurantName": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160,
+      "description": "The brand's name exactly as evidence.name.verified gives it. Never rename the brand."
+    },
+    "accountType": {
+      "type": "string",
+      "enum": [
+        "restaurant",
+        "venue",
+        "product",
+        "guide",
+        "other",
+        "unknown"
+      ],
+      "description": "unknown when the evidence is not enough to tell."
+    },
+    "logoAssetIds": {
+      "type": "array",
+      "minItems": 0,
+      "maxItems": 3,
+      "description": "Ids from evidence.images whose image actually shows the brand's mark. Empty when unsure.",
+      "items": {
+        "type": "string",
+        "pattern": "^img-[0-9]+$"
+      }
+    },
+    "palette": {
+      "type": "array",
+      "minItems": 5,
+      "maxItems": 5,
+      "description": "Exactly five colors.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "hex": {
+            "type": "string",
+            "pattern": "^#[0-9A-Fa-f]{6}$"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "evidence": {
+            "type": "string",
+            "enum": [
+              "observed",
+              "inferred"
+            ],
+            "description": "observed: seen on the website or in its photos. inferred: a suggestion where the evidence is missing."
+          }
+        },
+        "required": [
+          "hex",
+          "label",
+          "evidence"
+        ]
+      }
+    },
+    "typography": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "observedDescription": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "licensedRecommendation": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120,
+            "description": "The nearest licensed family to use, such as Inter. Never claim an exact font."
+          },
+          "evidence": {
+            "type": "string",
+            "enum": [
+              "observed",
+              "inferred"
+            ],
+            "description": "observed: seen on the website or in its photos. inferred: a suggestion where the evidence is missing."
+          }
+        },
+        "required": [
+          "observedDescription",
+          "licensedRecommendation",
+          "evidence"
+        ]
+      }
+    },
+    "photographyStyle": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Lighting, subjects, color grading and framing of the photos.",
+      "properties": {
+        "value": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "evidence": {
+          "type": "string",
+          "enum": [
+            "observed",
+            "inferred"
+          ],
+          "description": "observed: seen on the website or in its photos. inferred: a suggestion where the evidence is missing."
+        }
+      },
+      "required": [
+        "value",
+        "evidence"
+      ]
+    },
+    "compositionStyle": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "How images are composed: crop, negative space, angles.",
+      "properties": {
+        "value": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "evidence": {
+          "type": "string",
+          "enum": [
+            "observed",
+            "inferred"
+          ],
+          "description": "observed: seen on the website or in its photos. inferred: a suggestion where the evidence is missing."
+        }
+      },
+      "required": [
+        "value",
+        "evidence"
+      ]
+    },
+    "layoutStyle": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "How the website lays out its pages.",
+      "properties": {
+        "value": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "evidence": {
+          "type": "string",
+          "enum": [
+            "observed",
+            "inferred"
+          ],
+          "description": "observed: seen on the website or in its photos. inferred: a suggestion where the evidence is missing."
+        }
+      },
+      "required": [
+        "value",
+        "evidence"
+      ]
+    },
+    "toneOfVoice": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "How the brand writes, from its own copy.",
+      "properties": {
+        "value": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "evidence": {
+          "type": "string",
+          "enum": [
+            "observed",
+            "inferred"
+          ],
+          "description": "observed: seen on the website or in its photos. inferred: a suggestion where the evidence is missing."
+        }
+      },
+      "required": [
+        "value",
+        "evidence"
+      ]
+    },
+    "recurringLanguage": {
+      "type": "array",
+      "description": "Phrases the brand repeats in its own copy. Empty when its copy is unavailable; never use image alt text.",
+      "minItems": 0,
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "value": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          },
+          "evidence": {
+            "type": "string",
+            "enum": [
+              "observed",
+              "inferred"
+            ],
+            "description": "observed: seen on the website or in its photos. inferred: a suggestion where the evidence is missing."
+          }
+        },
+        "required": [
+          "value",
+          "evidence"
+        ]
+      }
+    },
+    "visualMotifs": {
+      "type": "array",
+      "description": "Recurring visual elements: patterns, objects, textures.",
+      "minItems": 0,
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "value": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          },
+          "evidence": {
+            "type": "string",
+            "enum": [
+              "observed",
+              "inferred"
+            ],
+            "description": "observed: seen on the website or in its photos. inferred: a suggestion where the evidence is missing."
+          }
+        },
+        "required": [
+          "value",
+          "evidence"
+        ]
+      }
+    }
+  }
+}

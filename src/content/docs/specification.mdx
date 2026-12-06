@@ -41,6 +41,17 @@ A persona is defined in a Git repository. The files below cover the root definit
     - pipelines/ Linked pipeline repositories
     - workflows/ Linked workflow repositories
   - skills/ Optional Agent Skills
+    - lane-pilot-crm/ One skill per structured playbook
+      - SKILL.md Required instructions
+      - playbook.json The playbook's root: composes its steps
+      - agent/ The steps and the agent files, in one folder
+        - agent-info.json Name, objective and completion criteria
+        - agent-workflow.json Points at playbook.json
+        - verify/ One folder per step: step.json, input/, processing/, hooks/, output/, evals/
+        - notion/
+        - shared/
+        - page/
+      - evals/ Whole-workflow cases
   - tests/ Optional acceptance tests
 
 </FileTree>
@@ -72,7 +83,7 @@ description: Plans and produces marketing campaigns for hospitality venues. Use 
 Instructions an agent follows when it uses this persona.
 ```
 
-A persona MAY carry more skills under `skills/`. Each one is an ordinary Agent Skill.
+A persona MAY carry more skills under `skills/`. Each one is an ordinary Agent Skill. A skill that belongs to a structured playbook also carries an `agent/` folder holding its step folders and its two agent files (see the [modular step profile](#modular-step-profile)); a host that only reads Agent Skills ignores it.
 
 ## 3. Definitions only <Badge text="Extracted" variant="success" />
 
@@ -380,3 +391,15 @@ These parts exist in running installations and will be specified in later drafts
 - Access: workspace members, roles and scoped tokens.
 - Surfaces: landing pages, mobile and voice.
 - Which definitions a registry must contain.
+
+## Native step execution profile v1
+
+A conforming Gabriel host that accepts `stepExecution.schemaVersion: 1` MUST enforce mapped input validation, ordered before checks, declared work, output validation and ordered after checks before dependent dispatch. Required step scripts MUST be declared with `event: "step"`, use the pinned skill and bounded compute, and retain durable attempt/evidence records. An unsupported host MUST reject this required contract. It MUST NOT silently ignore checks or substitute a provider tool-hook badge.
+
+Human decisions MUST refer to the current pending fingerprint; revisions invalidate dependent work and stale approvals. See [hooks](./concepts/hooks/), [approvals](./concepts/approvals/) and [evals](./concepts/evals/) for the executable profile and its limits. This extends Gabriel's runtime profile, not the Agent Skills or MCP standards.
+
+## Modular step profile
+
+The native structured profile supports [modular step folders](../concepts/modular-steps/): a root composition references version 1 step modules, local input/output schemas, Markdown work, step-owned scripts, hooks and contract fixtures. Resolution is package-local and fail-closed. It compiles to the existing native step execution contract rather than a second interpreter.
+
+In a skill folder the step modules and the two agent files share one folder: `agent/<step-id>/step.json` for each step, beside `agent/agent-info.json` and `agent/agent-workflow.json`. A root references a module by that path. A loader MUST also accept the earlier layout, `steps/<step-id>/step.json` with the two files in `metadata/`, and MUST NOT mix the two layouts within one package. A step id uses only letters, digits, `_` and `-`. JSON pointers such as `/steps/<id>/<field>` in mappings address run state and are not folder paths.

@@ -80,3 +80,16 @@ For Studio packages, publish each playbook before the team that uses it and publ
 Gabriel uses the versioned package profile and retains provider session or interaction IDs when it runs a bounded decision through a hosted adapter. It validates that decision and applies workspace tool grants and approval checks before any protected effect. The OpenAI SDK sandbox profile uses isolated compute. The OpenAI Realtime and Gemini Live profiles use native speech.
 
 In Lane Pilot Research, the Google ADK and Gemini Agents API runs each recorded one live research read and cited the retrieved evidence. Separate checks exercised live Gemini speech and the isolated workspace for the OpenAI SDK. Live OpenAI and Claude model execution still require provider verification.
+
+## Worked Steps package: Archer revision 5
+
+Use the [portable executable](/domain-specific-agent-harness-spec/examples/archer-brand-steps/playbook.json), [SKILL.md](/domain-specific-agent-harness-spec/examples/archer-brand-steps/SKILL.md), and [execution notes](/domain-specific-agent-harness-spec/examples/archer-brand-steps/references/execution-contract.md) together. The seven named steps are read → sources → brand → confirm_brand → creative → prepare → deliver. Source collection and AI interpretation differ from the deterministic preparation script and the three human decisions.
+
+Inspect `stepExecution` in the same full Skill Editor's Code and Visual views. Show the real boundary receipts, not only authored commands. Try a missing URL/brief section, then correct it. Request Changes at the final review; creative and its dependents rerun, while the stale approval fingerprint is rejected. Approve the new exact version, inspect the result, then run fixture evals. Rehearse cancellation and uncertain compute separately; do not repeat an uncertain effect merely to get a green result.
+
+This reference is authored locally against the updated runtime. Publishing the specification, replacing an installed Archer graph, or deploying the runtime is a separate approved release. Existing progress, historical runs and consumer output field names stay intact during review.
+
+
+## Author a modular workflow
+
+Follow [the modular step reference](../concepts/modular-steps/). Create the `agent/` folder (`agent-info.json`, `agent-workflow.json` and a folder per step) whenever a structured playbook is first made, by every route that can make one, and accept the earlier `steps/` and `metadata/` layout until a package is migrated. Pin each placed agent to a fingerprint of its playbook and pin it again after any change to the definition, including a move to this layout. Review root composition, open one step’s input/work/hooks/output, execute its local fixtures with an isolated executor, then test whole-workflow handoffs and approval branches. Preserve artifacts and feedback as evidence for a reviewed new revision. Code and Visual must resolve the same accepted files.

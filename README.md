@@ -92,7 +92,20 @@ persona-lane/
 │   ├── pipelines/
 │   └── workflows/
 └── skills/
+    └── lane-pilot-crm/
+        ├── SKILL.md
+        ├── playbook.json         # The playbook's root: composes its steps
+        ├── agent/                # The steps and the agent files, in one folder
+        │   ├── agent-info.json   # Name, objective and completion criteria
+        │   ├── agent-workflow.json
+        │   ├── verify/           # One folder per step
+        │   ├── notion/
+        │   ├── shared/
+        │   └── page/
+        └── evals/
 ```
+
+Inside `skills/`, each structured playbook's skill keeps its steps and its two agent files together in `agent/`. [Modular steps](https://gabriel-operator.github.io/domain-specific-agent-harness-spec/concepts/modular-steps/) explains what every file in it means. Packages written before this layout used `steps/` and `metadata/` and still load.
 
 The [folder reference](https://gabriel-operator.github.io/domain-specific-agent-harness-spec/specification/#1-folder-structure-) explains which files each profile uses and which resources belong to the workspace. The [implementation guide](src/content/docs/implementation.mdx) maps the architecture to the files and includes example JSON.
 

@@ -21,6 +21,7 @@ The version 2 package profile uses `playbook.json` as its entry and sets the ent
 | `definition.runEvaluation` | Optional fixed checks on the run result, such as presence of a declared output or artifact. |
 | `runtime.targets` and `runtime.agent` | Compatible targets, agent instructions, role, and model requirements |
 | `runtime.skills` and `runtime.scripts` | Pinned external skill content and the permitted executable entry points |
+| `definition.requirements` | Connector capabilities, required operations, binding context, and optional connector definition pins |
 | `runtime.tools` and `runtime.delegation` | Logical operations, input and output schemas, and permitted specialist calls or handoffs |
 | `runtime.execution` and `runtime.guardrails` | Execution profile, voice mode when applicable, and checks at input, tool, or output boundaries |
 | `runtime.approvals`, `runtime.session`, and `runtime.tracing` | Protected effects, continuity policy, and execution metadata |
@@ -29,6 +30,16 @@ Model identifiers in the profile describe what a target should run. Connector re
 
 - [Playbook JSON Schema](../../examples/portable-playbooks/playbook.schema.json)
 - [Example JSON](../../examples/portable-playbooks/playbook.json) and [equivalent YAML](../../examples/portable-playbooks/playbook.yaml)
+
+### Connectors and data destinations
+
+`definition.requirements` lists the connector capabilities a playbook needs. Each entry gives a logical `id`, accepted `providers`, logical `operations`, and `context`. The array can be empty. A playbook that needs a specific connector definition can set `connectorDefinition` with its `id`, exact `revision`, and optional `manifestDigest`. Gabriel checks that pin at binding and dispatch. A requirement can also allow a compatible connector from the accepted providers. The workspace pins the selected installation’s revision and manifest independently of the playbook’s connector definition pin.
+
+`runtime.tools` declares the input and output schema and the effect of a named tool. A connector tool maps to a requirement and operation. In a structured workflow, `steps[].operation` can invoke the same requirement and operation directly. Its `effect` is `read`, `write`, or `process`, and JSON Pointers map input and earlier results to operation arguments. A write can address a record by `remoteId` and use `expectedRevision` when the connector supports concurrency checks.
+
+The workspace chooses the installation, account, entity or action, and argument and result mappings. `context: "personal"` binds the running member’s grant. `context: "app"` also names a logical `appId` for a workspace-managed shared grant. The app usually reads the resulting connector entity or workspace list through its own data binding. A playbook declares the data and action it needs. An app declares which fields it displays and which operations it invokes. [Connectors and approvals](../connectors-and-approvals/) · [Records and apps](../records-and-apps/)
+
+In Brand identity, `requirements: []` means there are zero portable connector installations to bind. Website and public Instagram acquisition are read-only runtime capabilities. Instagram still needs its provider connection. The playbook returns the brand and brief to the run and performs no app-data write.
 
 ### Package layout
 
@@ -42,9 +53,10 @@ This profile uses an npm archive and the `gabriel-package.json` manifest. Its `r
   SKILL.md
   AGENTS.md
   CLAUDE.md
-  metadata/
+  agent/
     agent-info.json
     agent-workflow.json
+    <step-id>/            # optional: one folder per step, see Modular steps
   assets/
   references/
   scripts/
@@ -53,7 +65,7 @@ This profile uses an npm archive and the `gabriel-package.json` manifest. Its `r
     fixtures/
 ```
 
-A single-playbook export includes at most one owned Agent Skill. Its files are siblings of `playbook.json`. External skills named in `runtime.skills` resolve separately from their pins. `metadata/agent-info.json` describes the agent’s name, objective, and completion criteria. `metadata/agent-workflow.json` is a versioned reference with `{"schemaVersion":1,"entry":"playbook.json"}`. The entry resolves from the package root. The harness executes the definition in `playbook.json`. A supported version 1 graph can also carry its executable graph assets under `graph/`.
+A single-playbook export includes at most one owned Agent Skill. Its files are siblings of `playbook.json`. External skills named in `runtime.skills` resolve separately from their pins. `agent/agent-info.json` describes the agent’s name, objective, and completion criteria. `agent/agent-workflow.json` is a versioned reference with `{"schemaVersion":1,"entry":"playbook.json"}`. The entry resolves from the package root. The harness executes the definition in `playbook.json`. The same `agent/` folder holds the step folders of a playbook that keeps its steps in folders (see [Modular steps](../modular-steps/)). A package written before this layout carries these two files in `metadata/` and its steps in `steps/`; an importer accepts both. A supported version 1 graph can also carry its executable graph assets under `graph/`.
 
 ### Use as a standalone Agent Skill
 
@@ -70,6 +82,10 @@ A reader also accepts entries that name a legacy `skills/<name>` folder. The wor
 ## External skills
 
 A playbook may package an owned skill or declare external Agent Skills as immutable dependencies. The version 2 profile accepts a GitHub repository, full commit, and skill directory, or an npm registry package pin with an optional skill directory. A complete skill pin also carries a logical ID and the content digest of the resolved files. [Agent Skills specification](https://agentskills.io/specification)
+
+A skills.sh listing is a discovery source. Resolve the skill to its upstream files, review its instructions and executable resources, then retain the exact source and digest in `runtime.skills`. Wrap the skill in a portable playbook with typed inputs and outputs, declare any required tools and grants, and verify its behavior with fixtures in the destination harness. [skills.sh](https://skills.sh/)
+
+For a direct import, Gabriel's Discover skills flow retains a reviewed upstream snapshot and produces a draft with a review step. A domain-specific portable playbook also needs the data contracts, connector grants, and evaluation checks its workflow depends on. For example, a copywriting playbook can accept an approved brand brief, audience, page type, and desired action. It can return a reviewed page draft, source-backed claims, and open questions. Drafting can use zero connector requirements. Releasing that draft to a CMS is a separate declared write with an authorized destination and a review of the proposed change. [Copywriting skill](https://skills.sh/coreyhaines31/marketingskills/copywriting)
 
 This example shows the source portion of a GitHub pin.
 
@@ -107,15 +123,18 @@ Execute only reviewed entry points. Isolate each invocation with the required in
 
 ### Reference lifecycle
 
-Archer’s **Brand identity** uses one public website URL to produce an approved brand identity and a reusable creative brief. Its native playbook illustrates where the package’s files come into use.
+Archer’s **Brand identity**, definition revision 4, accepts a public website or Instagram URL and produces an approved brand identity and creative brief. The root `playbook.json` contains the executable steps. `agent/agent-workflow.json` points to that entry. The native package has one owned skill at the root.
 
 | Run boundary | Files and behavior |
 | --- | --- |
-| Resolve and validate input | `playbook.json` declares the URL input, data schema and runtime requirements. `SKILL.md` tells the standalone agent to ask for a missing URL. |
-| Read evidence | The declared read script in `scripts/` records website evidence. `references/` tells the agent how to interpret it. |
-| Draft, check and review | The workflow maps evidence into the brand and brief steps. `assets/` supplies their schemas and template. `references/guardrails.json` supplies live checks in Gabriel, and the step definitions gate the brief and final rendering on the two human approvals. |
-| Deliver and record | The final step renders the approved brief. The workflow maps the brand, brief and Markdown report to its final outputs. The harness records the run separately from the package. |
-| Replay and revise | `evals/evals.json` exercises the workflow with synthetic copies of website evidence under `evals/fixtures/`. A failed case can become a regression test. Review the fix and publish a new package revision so the next run can use it. |
+| Bind and validate | `playbook.json` declares the URL, input schema, compatible runtime, and requirements. The workspace supplies the model and any provider connection used at runtime. `SKILL.md` and the CLI guides cover standalone use. |
+| Preflight and read | The harness resolves the skill’s declared hooks and applies configured validation before running. The built-in `read_source` step with `source.profile: "brand_evidence"` reads a website or uses the workspace owner’s Anchor connection for public Instagram. It stores bounded evidence and candidate images within the run’s scope. |
+| Confirm source permissions | The `source_permission` review binds the selected image IDs to the run’s evidence and approval receipt. `sourceImages` makes those approved images available to the analysis step. |
+| Draft and approve | The brand and brief steps consult `references/` and use the existing data contracts. Guardrails in `references/guardrails.json` govern the run. Separate `input_confirmation` and `content_approval` reviews pause for decisions and can return work for revision. |
+| Evaluate and deliver | The run evaluates configured checks and its final output. The native entry maps `source`, `evidence`, `selected_sources`, `brand_draft`, `brand`, and `brand_creative` for existing consumers. It also exposes `creativeBrief` for the existing final guardrail. Run records and approval receipts stay with the workspace. |
+| Replay and revise | `evals/evals.json` uses local inputs under `evals/fixtures/`. Review repeatable failures and publish a new revision when instructions, hooks, validation, or guardrails should change. Team and persona context stay scoped to the workspace. |
+
+When moving a saved card, first run the proposed native definition with fixtures, including rejected and revised approvals. Check the original consumers against the accepted outputs and receipts. Then switch the existing placement to the reviewed revision. Older graph execution records remain readable on their original revision.
 
 ## Runtime compatibility
 
@@ -163,3 +182,16 @@ Tie decisions, tool events, handoffs, approvals, and receipts to a stable run id
 ## Gabriel reference implementation
 
 Gabriel implements this package profile and checks each playbook against a native runtime or a configured OpenAI, Claude, or Google adapter. Workspace policy governs actions across those adapters. [Gabriel reference implementation](../../implementation/#gabriel-reference-implementation)
+
+## Executable step checks and fixed script work
+
+Native structured workflows support the [version 1 step execution contract](../hooks/#per-step-checks-the-version-1-execution-contract). The portable envelope remains version 2; its definition remains version 1. `stepExecution.schemaVersion` versions the new optional behavior explicitly. `type: "script"` requires `stepExecution.work`; other step types may have before/after checks but no script-work declaration. Scripts use the same pinned skill, isolated compute, timeout and receipt machinery as declared script tools, with `event: "step"` so the model cannot invoke them as ordinary tools.
+
+The [Archer revision 5 executable](/domain-specific-agent-harness-spec/examples/archer-brand-steps/playbook.json) and its [skill entry](/domain-specific-agent-harness-spec/examples/archer-brand-steps/SKILL.md) join source selection, schema checks, AI work, fixed work and three server review gates. This is a local reference revision; it does not assert that every installed Archer graph has migrated. Preserve old graphs and run identities until an owner adopts a tested revision.
+
+Agent Skills defines the instruction package and optional resources, [scripts](https://agentskills.io/skill-creation/using-scripts) and [eval guidance](https://agentskills.io/skill-creation/evaluating-skills). It does not prescribe Gabriel's executable file, hook events or approval state machine. MCP standardizes tool interaction, not this folder or execution order.
+
+
+## Modular structured definitions
+
+New authored workflows may use root step references to `agent/<id>/step.json` (`steps/<id>/step.json` in the earlier layout, which still loads). Each module owns input, processing, hooks, output and local evals. Dependencies, handoffs and review return paths stay in the root. The accepted package resolves to one validated native plan; inline version 1 stepExecution remains compatible. See [Modular steps](../modular-steps/) for the normative file and boundary contract and Archer revision 6.

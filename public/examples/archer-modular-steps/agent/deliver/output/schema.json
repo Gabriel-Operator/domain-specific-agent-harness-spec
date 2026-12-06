@@ -1,0 +1,9 @@
+{
+  "type": "object",
+  "required": [
+    "brand_creative"
+  ],
+  "properties": {
+    "brand_creative": {}
+  }
+}

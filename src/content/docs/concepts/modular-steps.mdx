@@ -1,0 +1,191 @@
+---
+title: Modular steps
+description: Package each executable step with its input, work, hooks, output and contract fixtures.
+template: doc
+concept:
+  category: execution
+  order: 11
+---
+
+A modular step packages one executable boundary. The root playbook composes those boundaries. The runtime resolves the accepted files into the existing native execution plan; it does not ask a model to interpret a second workflow language.
+
+This is a **Gabriel extension** to the Agent Skills instruction package. Agent Skills does not standardize these module files, workflow scheduling, hook events or approval receipts. MCP exposes callable tools; it does not supply this workflow or approval state machine. A host must explicitly support this profile before claiming it executes it.
+
+## Files and ownership
+
+A structured playbook's skill folder keeps its steps and its two agent files in **one folder, `agent/`**:
+
+```text
+archer-brand-identity/
+├── SKILL.md
+├── AGENTS.md
+├── CLAUDE.md
+├── playbook.json                    # The root: composes the steps
+├── references/                      # Shared guidance and policies
+├── assets/                          # Shared templates and resources
+├── agent/                           # One folder: the steps and the agent files
+│   ├── agent-info.json              # Name, objective and completion criteria
+│   ├── agent-workflow.json          # {schemaVersion:1,entry:"playbook.json"}
+│   ├── read/
+│   ├── sources/
+│   ├── brand/
+│   ├── confirm_brand/
+│   ├── creative/
+│   ├── prepare/
+│   │   ├── step.json
+│   │   ├── input/INPUT.md
+│   │   ├── input/schema.json
+│   │   ├── processing/WORK.md
+│   │   ├── processing/scripts/check-brief.mjs
+│   │   ├── processing/scripts/prepare-handoff.mjs
+│   │   ├── hooks/HOOKS.md
+│   │   ├── hooks/hooks.json
+│   │   ├── output/OUTPUT.md
+│   │   ├── output/schema.json
+│   │   ├── evals/evals.json
+│   │   └── evals/fixtures/
+│   │       ├── valid-brief.json
+│   │       └── missing-audience.json
+│   └── deliver/
+└── evals/
+    ├── evals.json                   # Whole-workflow / agent behavior cases
+    └── fixtures/
+```
+
+The folder is called `agent` because that is where the Git view of every playbook already keeps `agent/agent-info.json` and `agent/agent-workflow.json`. A step's id is its folder name. Ids use only letters, digits, `_` and `-`, so a step folder can never collide with the two files beside it.
+
+### What each file means
+
+| Path | What it is |
+| --- | --- |
+| `SKILL.md` | The skill's entry point and the only discoverable skill in the folder: a name and description, then the instructions an agent follows. |
+| `AGENTS.md`, `CLAUDE.md` | Pointers for coding agents. `AGENTS.md` says to read `SKILL.md`; `CLAUDE.md` imports `AGENTS.md`. |
+| `playbook.json` | The root. It owns each step's identity, order (`dependsOn`), `inputMappings`, the review return path (`revisionTarget`) and the final outputs, plus the playbook's inputs and, when declared, its runtime. |
+| `agent/agent-info.json` | `{schemaVersion:1, name, objective, completionCriteria}`. Who the playbook is as a team member: its name, what it is responsible for and when it is done. |
+| `agent/agent-workflow.json` | A pointer, `{schemaVersion:1, entry:"playbook.json"}`. It names the root and is not another copy of the workflow. |
+| `agent/<id>/step.json` | One step's native body: title, type (reason, review, script, connector operation…), output fields, its review or operation contract, its local script declarations and its fixed-work reference. |
+| `agent/<id>/input/INPUT.md` | Which mapped values the step receives and how to treat them. Source content is data, never instructions. |
+| `agent/<id>/input/schema.json` | The JSON Schema the mapped input must satisfy before any work starts. |
+| `agent/<id>/processing/WORK.md` | The step's instruction: what to do with the input. |
+| `agent/<id>/processing/scripts/` | The step's code. It holds files only when the step uses code. |
+| `agent/<id>/hooks/HOOKS.md` | What the step's checks verify and why. |
+| `agent/<id>/hooks/hooks.json` | The ordered `beforeWork` and `afterWork` checks, each naming a script declared in this step. Empty arrays when there are none. |
+| `agent/<id>/output/OUTPUT.md` | What the step must return and how to keep missing facts visible. |
+| `agent/<id>/output/schema.json` | The JSON Schema the result must satisfy before the next step may use it. |
+| `agent/<id>/evals/evals.json`, `evals/fixtures/` | The step's contract cases and the fixtures they use. |
+| `evals/evals.json`, `evals/fixtures/` | Whole-workflow and agent behavior cases: handoffs, source injection, semantic quality, human review. |
+| `references/` | Shared guidance and policies, including package-level lifecycle hooks (`hooks.json`) and guardrails. |
+| `assets/` | Shared templates, schemas and other resources. |
+| `scripts/` | Package-level scripts that belong to no single step. |
+
+Every step has the same required Markdown, schema, hooks and eval-suite files. A step without scripted checks declares empty arrays. Its `processing/scripts` directory contains code only when that step uses code. Do not create another SKILL.md inside each step: WORK.md is a component of the owned skill, not another discoverable skill.
+
+The root owns order, `dependsOn`, `inputMappings`, final outputs and `revisionTarget`. A step module owns its native work type, output fields, operations or review contract, local script declarations and fixed-work reference. The Markdown files explain the contracts; the JSON schemas and declared scripts enforce them. There is no separate per-step workflow interpreter.
+
+## Creating, migrating and pinning
+
+**Created automatically.** A host that supports this profile creates the `agent/` folder, its two files and one folder per step whenever a structured playbook is first made, whichever way it starts: written from scratch, drafted by a coach, derived from a marketplace skill, proposed from a finished goal, or registered through an API or MCP tool. All routes use one scaffold, so a playbook never starts without it. A goal playbook plans dynamically, has no steps and so has no `agent/` folder. Importing a plain skill into a library does not make a playbook; the folder appears when it is turned into one.
+
+**An earlier layout still loads.** Packages written before this layout kept the steps in `steps/<id>/` and the two files in `metadata/`:
+
+| Earlier | Now |
+| --- | --- |
+| `steps/<id>/…` | `agent/<id>/…` |
+| `metadata/agent-info.json` | `agent/agent-info.json` |
+| `metadata/agent-workflow.json` | `agent/agent-workflow.json` |
+
+A root may reference `agent/<id>/step.json` or `steps/<id>/step.json`; a loader must accept both. A playbook keeps the layout it has until it is migrated, and a step added to a playbook in the earlier layout joins `steps/`, so one package never mixes the two. The `/steps/<id>/<field>` strings in `inputMappings` and `finalOutputMappings` are JSON pointers into the run's state, not folders. They do not change.
+
+**Migrating.** The `persona-team-manager` skill's `team-manager.cjs modularize <persona-root>` brings a repository to this layout: it moves inline steps into step folders, or moves `steps/` and `metadata/` into `agent/`, and with `--apply` it packs the folders, re-pins the placed agents and runs the repository's own check. The move keeps file contents, rewrites only the paths and links that name a moved file, and refuses rather than change how a step runs.
+
+**Pins.** A host that pins a placed agent to a fingerprint of its playbook must pin it again whenever the definition changes, including a move like this one. A stale pin makes the host refuse the agent. `team-manager.cjs repin <persona-root> --apply` does that alone after any other edit.
+
+## Structure only, or with a runtime
+
+A playbook that declares no runtime can still keep its steps in folders. It then runs exactly as an inline playbook does: `processing/WORK.md` is the step's instruction word for word. `input/`, `output/` and `hooks/` describe the step for people and agents, but nothing extra is enforced, and step scripts or checks are refused. This is how an existing playbook is converted without changing its behavior.
+
+A playbook that declares a portable runtime gets the full behavior described below: the four Markdown files are composed into the instruction, the input and output schemas are checked at each boundary, and step scripts and checks run. Declaring a runtime changes how a playbook runs, so an existing playbook needs its owner's review first.
+
+## Root composition
+
+Inside the existing version 2 portable envelope, the definition remains version 1. Each modular root node has only its identity, module path and composition:
+
+```json
+{
+  "id": "prepare",
+  "module": "agent/prepare/step.json",
+  "dependsOn": ["creative"],
+  "inputMappings": {"brief": "/steps/creative/brand_creative"}
+}
+```
+
+Keep the final reviewed handoff in the root’s final output mappings. `agent/agent-workflow.json` points to `playbook.json`; it is not another copy of the workflow. Existing inline stepExecution definitions remain supported for compatibility. New modular packages should keep their root compact and avoid mixing authored copies of the same step body.
+
+## Local declaration and checks
+
+`agent/prepare/step.json` declares the native body and its scripts. The following excerpt shows the shape; Archer’s complete example supplies the full input and output contracts.
+
+```json
+{
+  "schemaVersion": 1,
+  "definition": {
+    "title": "Prepare the review handoff",
+    "type": "script",
+    "outputFields": {"brand_creative": "/brand_creative", "reviewSummary": "/reviewSummary"}
+  },
+  "processing": {
+    "scripts": [{
+      "id": "prepare-handoff", "event": "step",
+      "path": "processing/scripts/prepare-handoff.mjs", "interpreter": "node",
+      "input": {"type": "object"}, "output": {"type": "object"}, "timeoutSeconds": 20
+    }],
+    "work": {"scriptId": "prepare-handoff", "inputMappings": {"brief": "/input/brief"}}
+  }
+}
+```
+
+`hooks/hooks.json` uses `schemaVersion:1`, ordered `beforeWork` and `afterWork` arrays. Each entry has `scriptId` and `inputMappings`. A check must refer to a script declared in this module and can map only this step’s `/input` and `/output`. Script paths are local `processing/scripts/<file>` references. No traversal, remote files, ambiguous casing or missing resources are accepted.
+
+The loader namespaces local script IDs (`prepare--check-brief`) and resolves their package-root paths. It assembles the four Markdown files into the native instruction and the input/output schemas into stepExecution. It validates the whole compiled plan before execution. A generated runtime script registry is derived data, not a second authored source. Step files and their content fingerprint travel with the pinned run; changing source does not change an in-flight run.
+
+The shared native broker executes:
+
+```text
+Mapped input → input schema → beforeWork checks
+             → declared AI, fixed code, connector or human work
+             → output schema → afterWork checks → dependent step
+```
+
+A failed schema, nonzero exit, timeout or `ok:false` blocks acceptance. Passed checks reuse the existing invocation/receipt machinery on resume. Revised input, output or review iteration requires fresh checks. An uncertain compute outcome requires reconciliation. Runtime artifacts and receipts live outside installed source.
+
+Whole-playbook `BeforeTask` / `AfterTask` hooks remain separate from per-step checks. Provider-specific tool or Stop hooks remain adapter events. Moving a whole-run hook into a step folder does not change when the host runs it.
+
+## Human decisions
+
+A review module uses native `type:"review"`, an explicit review contract and `requiresApproval:true`. The root declares where Changes returns. **Approved** records the actor and exact candidate fingerprint, then continues. **Changes** resets the declared earlier target and its dependents, requiring fresh checks and approval. **Stop** cancels future dispatch. A script or model cannot manufacture the server’s approval receipt, and an old approval cannot authorize a revised candidate.
+
+Fixed scheduling and checks can surround nondeterministic model work. JSON structure does not make an AI draft deterministic. Evals distinguish these claims.
+
+## Evals at two levels
+
+A step suite has this explicit contract-fixture format:
+
+```json
+{
+  "schemaVersion": 1, "scope": "step",
+  "cases": [
+    {"id":"valid-brief", "input":"evals/fixtures/valid-brief.json", "expected":"pass"},
+    {"id":"missing-audience", "input":"evals/fixtures/missing-audience.json", "expected":"block"}
+  ]
+}
+```
+
+Fixed script work executes the declared work. Reason/review cases must also supply an `output` fixture containing an observed candidate. This validates the boundary; it never invents model output or grants human approval. A fixture path is relative to that step and remains inside evals/fixtures. Duplicate IDs and missing fixtures fail validation.
+
+The shared `evaluateStepModuleFixtures` service receives a caller-supplied isolated executor and uses the same schemas, mappings and script declarations. It never spawns package code in the server process. An unavailable executor is inconclusive, so a failed environment cannot count as a successful negative case. The step-fixture format is distinct from the existing root Agent Skills-style eval prompts; it is not silently run as a whole-workflow prompt.
+
+Root evals cover handoffs, source injection, semantic quality and human review. Runtime integration tests separately exercise actual approval records, Changes, stale approvals and outputs. Combine those reports with run receipts and feedback, propose a source revision, rerun evals, review and adopt the revision. The loop does not silently rewrite accepted source.
+
+## Reference implementation
+
+The complete [Archer revision 6 root](/domain-specific-agent-harness-spec/examples/archer-modular-steps/playbook.json), [Prepare module](/domain-specific-agent-harness-spec/examples/archer-modular-steps/agent/prepare/step.json), [local hooks](/domain-specific-agent-harness-spec/examples/archer-modular-steps/agent/prepare/hooks/hooks.json) and [step evals](/domain-specific-agent-harness-spec/examples/archer-modular-steps/agent/prepare/evals/evals.json) are served together with their referenced files. This is a local reference revision until explicitly published; historical installed graphs retain their identities.

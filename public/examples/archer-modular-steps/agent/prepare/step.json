@@ -1,0 +1,189 @@
+{
+  "schemaVersion": 1,
+  "definition": {
+    "title": "Prepare the review handoff",
+    "outputFields": {
+      "brand_creative": "/brand_creative",
+      "reviewSummary": "/reviewSummary"
+    },
+    "requiresApproval": false,
+    "type": "script"
+  },
+  "processing": {
+    "scripts": [
+      {
+        "id": "check-brief",
+        "event": "step",
+        "path": "processing/scripts/check-brief.mjs",
+        "interpreter": "node",
+        "timeoutSeconds": 20,
+        "input": {
+          "type": "object",
+          "properties": {
+            "brief": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "positioning": {
+                  "type": "string",
+                  "maxLength": 500,
+                  "minLength": 1
+                },
+                "audience": {
+                  "type": "string",
+                  "maxLength": 300,
+                  "minLength": 1
+                },
+                "creativeIdea": {
+                  "type": "string",
+                  "maxLength": 600,
+                  "minLength": 1
+                },
+                "visualDirection": {
+                  "type": "string",
+                  "maxLength": 600,
+                  "minLength": 1
+                },
+                "messaging": {
+                  "type": "string",
+                  "maxLength": 600,
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "positioning",
+                "audience",
+                "creativeIdea",
+                "visualDirection",
+                "messaging"
+              ]
+            }
+          },
+          "required": [
+            "brief"
+          ]
+        },
+        "output": {
+          "type": "object",
+          "properties": {
+            "ok": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "ok"
+          ]
+        }
+      },
+      {
+        "id": "prepare-handoff",
+        "event": "step",
+        "path": "processing/scripts/prepare-handoff.mjs",
+        "interpreter": "node",
+        "timeoutSeconds": 20,
+        "input": {
+          "type": "object",
+          "properties": {
+            "brief": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "positioning": {
+                  "type": "string",
+                  "maxLength": 500,
+                  "minLength": 1
+                },
+                "audience": {
+                  "type": "string",
+                  "maxLength": 300,
+                  "minLength": 1
+                },
+                "creativeIdea": {
+                  "type": "string",
+                  "maxLength": 600,
+                  "minLength": 1
+                },
+                "visualDirection": {
+                  "type": "string",
+                  "maxLength": 600,
+                  "minLength": 1
+                },
+                "messaging": {
+                  "type": "string",
+                  "maxLength": 600,
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "positioning",
+                "audience",
+                "creativeIdea",
+                "visualDirection",
+                "messaging"
+              ]
+            }
+          },
+          "required": [
+            "brief"
+          ]
+        },
+        "output": {
+          "type": "object",
+          "properties": {
+            "brand_creative": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "positioning": {
+                  "type": "string",
+                  "maxLength": 500,
+                  "minLength": 1
+                },
+                "audience": {
+                  "type": "string",
+                  "maxLength": 300,
+                  "minLength": 1
+                },
+                "creativeIdea": {
+                  "type": "string",
+                  "maxLength": 600,
+                  "minLength": 1
+                },
+                "visualDirection": {
+                  "type": "string",
+                  "maxLength": 600,
+                  "minLength": 1
+                },
+                "messaging": {
+                  "type": "string",
+                  "maxLength": 600,
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "positioning",
+                "audience",
+                "creativeIdea",
+                "visualDirection",
+                "messaging"
+              ]
+            },
+            "reviewSummary": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "brand_creative",
+            "reviewSummary"
+          ]
+        }
+      }
+    ],
+    "work": {
+      "scriptId": "prepare-handoff",
+      "inputMappings": {
+        "brief": "/input/brief"
+      }
+    }
+  }
+}

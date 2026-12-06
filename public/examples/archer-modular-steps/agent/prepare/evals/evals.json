@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "scope": "step",
+  "cases": [
+    {
+      "id": "valid-brief",
+      "input": "evals/fixtures/valid-brief.json",
+      "expected": "pass"
+    },
+    {
+      "id": "missing-audience",
+      "input": "evals/fixtures/missing-audience.json",
+      "expected": "block"
+    }
+  ]
+}

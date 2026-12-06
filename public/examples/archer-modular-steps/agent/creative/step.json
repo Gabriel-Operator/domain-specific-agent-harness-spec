@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "definition": {
+    "title": "Draft the brand creative brief",
+    "outputFields": {
+      "brand_creative": "/brand_creative"
+    },
+    "requiresApproval": false,
+    "type": "reason"
+  },
+  "processing": {
+    "scripts": [
+      {
+        "id": "check-brief",
+        "event": "step",
+        "path": "processing/scripts/check-brief.mjs",
+        "interpreter": "node",
+        "timeoutSeconds": 20,
+        "input": {
+          "type": "object",
+          "properties": {
+            "brief": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "positioning": {
+                  "type": "string",
+                  "maxLength": 500,
+                  "minLength": 1
+                },
+                "audience": {
+                  "type": "string",
+                  "maxLength": 300,
+                  "minLength": 1
+                },
+                "creativeIdea": {
+                  "type": "string",
+                  "maxLength": 600,
+                  "minLength": 1
+                },
+                "visualDirection": {
+                  "type": "string",
+                  "maxLength": 600,
+                  "minLength": 1
+                },
+                "messaging": {
+                  "type": "string",
+                  "maxLength": 600,
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "positioning",
+                "audience",
+                "creativeIdea",
+                "visualDirection",
+                "messaging"
+              ]
+            }
+          },
+          "required": [
+            "brief"
+          ]
+        },
+        "output": {
+          "type": "object",
+          "properties": {
+            "ok": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "ok"
+          ]
+        }
+      }
+    ]
+  }
+}

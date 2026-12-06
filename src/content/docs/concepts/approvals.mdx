@@ -35,3 +35,16 @@ Propose draft → show exact sender, recipient and message → wait for approver
 The behavior above is the draft contract. In Studio, a `reason` or read step marked `requiresApproval` can ask for a decision. Connector `write` and `process` operations have their own exact-effect gate. Where a shared publication needs a human decision, add an explicit review step and configure the destination’s grant and field allow-list.
 
 See [human review](../human-review/), [rehearsal](../sandbox-rehearsal/), and [the exact-effect contract](../../specification/#74-rehearsal-and-governed-execution-).
+
+## Approved, Changes and Stop in a native step
+
+A review step declares `requiresApproval`, its `review` kind and a `revisionTarget`. Approved verifies the authorized actor and exact current run/node, mapped values and fingerprint. Changes records feedback and resets that target plus dependent work; new checks and a fresh approval are required. Stop cancels further dispatch and cannot undo completed effects. A negative decision is not an implicit instruction to continue.
+
+The UI and MCP tools call the same services: `app_studio_get_playbook_run`, `app_studio_approve_program_effect`, `app_studio_request_program_changes`, and `app_studio_cancel_playbook_run`. Use the current pending node ID and fingerprint returned by the host. A model returning yes, an initial blanket prompt, or standalone `--brand-approved` flags cannot manufacture a server approval receipt.
+
+Archer has separate source-permission, identity-confirmation and final-brief reviews. Fixed completeness checks do not replace any of those judgments. See the [complete step contract](../hooks/#per-step-checks-the-version-1-execution-contract).
+
+
+## Decisions in a modular step
+
+The review contract belongs to the step module; revisionTarget belongs to the root composition. Approved continues the exact candidate, Changes returns to the declared target and invalidates affected checks/reviews, and Stop cancels future work. There is no approve-yes.js shortcut. See [Modular steps](../modular-steps/#human-decisions).

@@ -1,0 +1,15 @@
+{
+  "type": "object",
+  "required": [
+    "source",
+    "brand",
+    "brand_creative",
+    "reviewSummary"
+  ],
+  "properties": {
+    "source": {},
+    "brand": {},
+    "brand_creative": {},
+    "reviewSummary": {}
+  }
+}

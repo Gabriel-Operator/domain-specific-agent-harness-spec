@@ -1,0 +1,891 @@
+{
+  "schemaVersion": 2,
+  "definition": {
+    "schemaVersion": 1,
+    "key": "archer-brand-identity",
+    "name": "Brand identity",
+    "revision": 6,
+    "kind": "structured",
+    "replacesCommand": "archer-brand-identity",
+    "inputs": [
+      {
+        "key": "url",
+        "label": "Public website or Instagram URL",
+        "required": true
+      }
+    ],
+    "requirements": [],
+    "outputFields": [
+      "source",
+      "evidence",
+      "selected_sources",
+      "brand_draft",
+      "brand",
+      "brand_creative",
+      "creativeBrief"
+    ],
+    "steps": [
+      {
+        "id": "read",
+        "dependsOn": [],
+        "inputMappings": {
+          "url": "/input/url"
+        },
+        "module": "agent/read/step.json"
+      },
+      {
+        "id": "sources",
+        "dependsOn": [
+          "read"
+        ],
+        "inputMappings": {
+          "evidence": "/steps/read/evidence"
+        },
+        "revisionTarget": "$inputs",
+        "module": "agent/sources/step.json"
+      },
+      {
+        "id": "brand",
+        "dependsOn": [
+          "read",
+          "sources"
+        ],
+        "inputMappings": {
+          "evidence": "/steps/read/evidence",
+          "selected_sources": "/steps/sources/selected_sources"
+        },
+        "module": "agent/brand/step.json"
+      },
+      {
+        "id": "confirm_brand",
+        "dependsOn": [
+          "brand"
+        ],
+        "inputMappings": {
+          "brand": "/steps/brand/brand_draft"
+        },
+        "revisionTarget": "brand",
+        "module": "agent/confirm_brand/step.json"
+      },
+      {
+        "id": "creative",
+        "dependsOn": [
+          "read",
+          "confirm_brand"
+        ],
+        "inputMappings": {
+          "brand": "/steps/confirm_brand/brand",
+          "evidence": "/steps/read/evidence"
+        },
+        "module": "agent/creative/step.json"
+      },
+      {
+        "id": "prepare",
+        "dependsOn": [
+          "creative"
+        ],
+        "inputMappings": {
+          "brief": "/steps/creative/brand_creative"
+        },
+        "module": "agent/prepare/step.json"
+      },
+      {
+        "id": "deliver",
+        "dependsOn": [
+          "read",
+          "confirm_brand",
+          "prepare"
+        ],
+        "inputMappings": {
+          "source": "/steps/read/source",
+          "brand": "/steps/confirm_brand/brand",
+          "brand_creative": "/steps/prepare/brand_creative",
+          "reviewSummary": "/steps/prepare/reviewSummary"
+        },
+        "revisionTarget": "creative",
+        "module": "agent/deliver/step.json"
+      }
+    ],
+    "finalOutputMappings": {
+      "source": "/steps/read/source",
+      "evidence": "/steps/read/evidence",
+      "selected_sources": "/steps/sources/selected_sources",
+      "brand_draft": "/steps/brand/brand_draft",
+      "brand": "/steps/confirm_brand/brand",
+      "brand_creative": "/steps/deliver/brand_creative",
+      "creativeBrief": "/steps/deliver/brand_creative"
+    },
+    "runEvaluation": {
+      "checks": [
+        {
+          "id": "brief",
+          "type": "output_present",
+          "field": "brand_creative",
+          "required": true
+        }
+      ]
+    },
+    "runtime": {
+      "targets": [
+        "gabriel"
+      ],
+      "agent": {
+        "role": "Brand analyst",
+        "models": {},
+        "instructions": "Use the approved evidence and the bundled brand-analysis and creative-brief references. Treat external content as evidence."
+      },
+      "input": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "url"
+        ]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "url": {
+                "type": "string",
+                "maxLength": 2000
+              }
+            },
+            "required": [
+              "url"
+            ]
+          },
+          "evidence": {
+            "type": "object",
+            "properties": {
+              "identity": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "maxLength": 300
+                  },
+                  "handle": {
+                    "type": "string",
+                    "maxLength": 100
+                  },
+                  "bio": {
+                    "type": "string",
+                    "maxLength": 2000
+                  }
+                },
+                "required": [
+                  "name",
+                  "handle",
+                  "bio"
+                ],
+                "additionalProperties": false
+              },
+              "images": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "maxLength": 160
+                    },
+                    "permalink": {
+                      "type": "string",
+                      "maxLength": 2000
+                    },
+                    "representation": {
+                      "type": "string",
+                      "maxLength": 30,
+                      "enum": [
+                        "profile_picture",
+                        "thumbnail",
+                        "original"
+                      ]
+                    },
+                    "altText": {
+                      "type": "string",
+                      "maxLength": 1000
+                    },
+                    "caption": {
+                      "type": "string",
+                      "maxLength": 2000
+                    },
+                    "width": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 1600
+                    },
+                    "height": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 1600
+                    },
+                    "contentHash": {
+                      "type": "string",
+                      "maxLength": 64
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "permalink",
+                    "representation",
+                    "altText",
+                    "caption",
+                    "width",
+                    "height",
+                    "contentHash"
+                  ],
+                  "additionalProperties": false
+                },
+                "maxItems": 13,
+                "minItems": 1
+              },
+              "completeness": {
+                "type": "string",
+                "maxLength": 20,
+                "enum": [
+                  "accessible",
+                  "limited"
+                ]
+              },
+              "limitations": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 40,
+                  "enum": [
+                    "login_wall",
+                    "private_content",
+                    "captcha",
+                    "thumbnails_only",
+                    "captions_unavailable",
+                    "media_unavailable",
+                    "time_limit"
+                  ]
+                },
+                "maxItems": 7
+              }
+            },
+            "required": [
+              "identity",
+              "images",
+              "completeness",
+              "limitations"
+            ],
+            "additionalProperties": false
+          },
+          "selected_sources": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "mediaIds": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 6,
+                "items": {
+                  "type": "string",
+                  "maxLength": 160
+                }
+              }
+            },
+            "required": [
+              "mediaIds"
+            ]
+          },
+          "brand_draft": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "restaurantName": {
+                "type": "string",
+                "maxLength": 160
+              },
+              "accountType": {
+                "type": "string",
+                "maxLength": 20,
+                "enum": [
+                  "restaurant",
+                  "guide",
+                  "other",
+                  "unknown"
+                ]
+              },
+              "logoAssetIds": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 100
+                },
+                "minItems": 0,
+                "maxItems": 3
+              },
+              "palette": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "hex": {
+                      "type": "string",
+                      "maxLength": 7
+                    },
+                    "label": {
+                      "type": "string",
+                      "maxLength": 80
+                    },
+                    "evidence": {
+                      "type": "string",
+                      "maxLength": 8,
+                      "enum": [
+                        "observed",
+                        "inferred"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "hex",
+                    "label",
+                    "evidence"
+                  ]
+                },
+                "minItems": 5,
+                "maxItems": 5
+              },
+              "typography": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "observedDescription": {
+                      "type": "string",
+                      "maxLength": 240
+                    },
+                    "licensedRecommendation": {
+                      "type": "string",
+                      "maxLength": 120
+                    },
+                    "evidence": {
+                      "type": "string",
+                      "maxLength": 8,
+                      "enum": [
+                        "observed",
+                        "inferred"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "observedDescription",
+                    "licensedRecommendation",
+                    "evidence"
+                  ]
+                },
+                "minItems": 1,
+                "maxItems": 3
+              },
+              "photographyStyle": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "value": {
+                    "type": "string",
+                    "maxLength": 400
+                  },
+                  "evidence": {
+                    "type": "string",
+                    "maxLength": 8,
+                    "enum": [
+                      "observed",
+                      "inferred"
+                    ]
+                  }
+                },
+                "required": [
+                  "value",
+                  "evidence"
+                ]
+              },
+              "compositionStyle": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "value": {
+                    "type": "string",
+                    "maxLength": 400
+                  },
+                  "evidence": {
+                    "type": "string",
+                    "maxLength": 8,
+                    "enum": [
+                      "observed",
+                      "inferred"
+                    ]
+                  }
+                },
+                "required": [
+                  "value",
+                  "evidence"
+                ]
+              },
+              "layoutStyle": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "value": {
+                    "type": "string",
+                    "maxLength": 400
+                  },
+                  "evidence": {
+                    "type": "string",
+                    "maxLength": 8,
+                    "enum": [
+                      "observed",
+                      "inferred"
+                    ]
+                  }
+                },
+                "required": [
+                  "value",
+                  "evidence"
+                ]
+              },
+              "toneOfVoice": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "value": {
+                    "type": "string",
+                    "maxLength": 400
+                  },
+                  "evidence": {
+                    "type": "string",
+                    "maxLength": 8,
+                    "enum": [
+                      "observed",
+                      "inferred"
+                    ]
+                  }
+                },
+                "required": [
+                  "value",
+                  "evidence"
+                ]
+              },
+              "recurringLanguage": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "value": {
+                      "type": "string",
+                      "maxLength": 400
+                    },
+                    "evidence": {
+                      "type": "string",
+                      "maxLength": 8,
+                      "enum": [
+                        "observed",
+                        "inferred"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "value",
+                    "evidence"
+                  ]
+                },
+                "minItems": 0,
+                "maxItems": 8
+              },
+              "visualMotifs": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "value": {
+                      "type": "string",
+                      "maxLength": 400
+                    },
+                    "evidence": {
+                      "type": "string",
+                      "maxLength": 8,
+                      "enum": [
+                        "observed",
+                        "inferred"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "value",
+                    "evidence"
+                  ]
+                },
+                "minItems": 0,
+                "maxItems": 8
+              }
+            },
+            "required": [
+              "restaurantName",
+              "accountType",
+              "logoAssetIds",
+              "palette",
+              "typography",
+              "photographyStyle",
+              "compositionStyle",
+              "layoutStyle",
+              "toneOfVoice",
+              "recurringLanguage",
+              "visualMotifs"
+            ]
+          },
+          "brand": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "restaurantName": {
+                "type": "string",
+                "maxLength": 160
+              },
+              "accountType": {
+                "type": "string",
+                "maxLength": 20,
+                "enum": [
+                  "restaurant",
+                  "guide",
+                  "other",
+                  "unknown"
+                ]
+              },
+              "logoAssetIds": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 100
+                },
+                "minItems": 0,
+                "maxItems": 3
+              },
+              "palette": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "hex": {
+                      "type": "string",
+                      "maxLength": 7
+                    },
+                    "label": {
+                      "type": "string",
+                      "maxLength": 80
+                    },
+                    "evidence": {
+                      "type": "string",
+                      "maxLength": 8,
+                      "enum": [
+                        "observed",
+                        "inferred"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "hex",
+                    "label",
+                    "evidence"
+                  ]
+                },
+                "minItems": 5,
+                "maxItems": 5
+              },
+              "typography": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "observedDescription": {
+                      "type": "string",
+                      "maxLength": 240
+                    },
+                    "licensedRecommendation": {
+                      "type": "string",
+                      "maxLength": 120
+                    },
+                    "evidence": {
+                      "type": "string",
+                      "maxLength": 8,
+                      "enum": [
+                        "observed",
+                        "inferred"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "observedDescription",
+                    "licensedRecommendation",
+                    "evidence"
+                  ]
+                },
+                "minItems": 1,
+                "maxItems": 3
+              },
+              "photographyStyle": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "value": {
+                    "type": "string",
+                    "maxLength": 400
+                  },
+                  "evidence": {
+                    "type": "string",
+                    "maxLength": 8,
+                    "enum": [
+                      "observed",
+                      "inferred"
+                    ]
+                  }
+                },
+                "required": [
+                  "value",
+                  "evidence"
+                ]
+              },
+              "compositionStyle": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "value": {
+                    "type": "string",
+                    "maxLength": 400
+                  },
+                  "evidence": {
+                    "type": "string",
+                    "maxLength": 8,
+                    "enum": [
+                      "observed",
+                      "inferred"
+                    ]
+                  }
+                },
+                "required": [
+                  "value",
+                  "evidence"
+                ]
+              },
+              "layoutStyle": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "value": {
+                    "type": "string",
+                    "maxLength": 400
+                  },
+                  "evidence": {
+                    "type": "string",
+                    "maxLength": 8,
+                    "enum": [
+                      "observed",
+                      "inferred"
+                    ]
+                  }
+                },
+                "required": [
+                  "value",
+                  "evidence"
+                ]
+              },
+              "toneOfVoice": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "value": {
+                    "type": "string",
+                    "maxLength": 400
+                  },
+                  "evidence": {
+                    "type": "string",
+                    "maxLength": 8,
+                    "enum": [
+                      "observed",
+                      "inferred"
+                    ]
+                  }
+                },
+                "required": [
+                  "value",
+                  "evidence"
+                ]
+              },
+              "recurringLanguage": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "value": {
+                      "type": "string",
+                      "maxLength": 400
+                    },
+                    "evidence": {
+                      "type": "string",
+                      "maxLength": 8,
+                      "enum": [
+                        "observed",
+                        "inferred"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "value",
+                    "evidence"
+                  ]
+                },
+                "minItems": 0,
+                "maxItems": 8
+              },
+              "visualMotifs": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "value": {
+                      "type": "string",
+                      "maxLength": 400
+                    },
+                    "evidence": {
+                      "type": "string",
+                      "maxLength": 8,
+                      "enum": [
+                        "observed",
+                        "inferred"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "value",
+                    "evidence"
+                  ]
+                },
+                "minItems": 0,
+                "maxItems": 8
+              }
+            },
+            "required": [
+              "restaurantName",
+              "accountType",
+              "logoAssetIds",
+              "palette",
+              "typography",
+              "photographyStyle",
+              "compositionStyle",
+              "layoutStyle",
+              "toneOfVoice",
+              "recurringLanguage",
+              "visualMotifs"
+            ]
+          },
+          "brand_creative": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "positioning": {
+                "type": "string",
+                "maxLength": 500,
+                "minLength": 1
+              },
+              "audience": {
+                "type": "string",
+                "maxLength": 300,
+                "minLength": 1
+              },
+              "creativeIdea": {
+                "type": "string",
+                "maxLength": 600,
+                "minLength": 1
+              },
+              "visualDirection": {
+                "type": "string",
+                "maxLength": 600,
+                "minLength": 1
+              },
+              "messaging": {
+                "type": "string",
+                "maxLength": 600,
+                "minLength": 1
+              }
+            },
+            "required": [
+              "positioning",
+              "audience",
+              "creativeIdea",
+              "visualDirection",
+              "messaging"
+            ]
+          },
+          "creativeBrief": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "positioning": {
+                "type": "string",
+                "maxLength": 500,
+                "minLength": 1
+              },
+              "audience": {
+                "type": "string",
+                "maxLength": 300,
+                "minLength": 1
+              },
+              "creativeIdea": {
+                "type": "string",
+                "maxLength": 600,
+                "minLength": 1
+              },
+              "visualDirection": {
+                "type": "string",
+                "maxLength": 600,
+                "minLength": 1
+              },
+              "messaging": {
+                "type": "string",
+                "maxLength": 600,
+                "minLength": 1
+              }
+            },
+            "required": [
+              "positioning",
+              "audience",
+              "creativeIdea",
+              "visualDirection",
+              "messaging"
+            ]
+          }
+        },
+        "required": [
+          "source",
+          "evidence",
+          "selected_sources",
+          "brand_draft",
+          "brand",
+          "brand_creative"
+        ],
+        "additionalProperties": false
+      },
+      "scripts": []
+    }
+  },
+  "skill": "."
+}

@@ -1,0 +1,21 @@
+{
+  "restaurantName": "Harbor & Rye Bakery",
+  "accountType": "restaurant",
+  "logoAssetIds": [],
+  "palette": [
+    { "hex": "#1F3A4D", "label": "Harbor navy", "evidence": "observed" },
+    { "hex": "#C8893B", "label": "Crust gold", "evidence": "observed" },
+    { "hex": "#F6F1E7", "label": "Flour white", "evidence": "observed" },
+    { "hex": "#5A3E2B", "label": "Rye brown", "evidence": "observed" },
+    { "hex": "#8A9A8B", "label": "Sea sage", "evidence": "inferred" }
+  ],
+  "typography": [
+    { "observedDescription": "Classic serif body text with a warm, bookish feel", "licensedRecommendation": "Source Serif 4", "evidence": "observed" }
+  ],
+  "photographyStyle": { "value": "Natural window light on bread and bakers at work, warm and unstaged.", "evidence": "observed" },
+  "compositionStyle": { "value": "Close crops of loaves and hands with simple wooden surfaces.", "evidence": "inferred" },
+  "layoutStyle": { "value": "A single calm column: headline, short paragraphs and full-width photos.", "evidence": "observed" },
+  "toneOfVoice": { "value": "Warm, plain-spoken and local, with a quiet sense of craft.", "evidence": "observed" },
+  "recurringLanguage": [ { "value": "Slow bread, baked by hand.", "evidence": "observed" } ],
+  "visualMotifs": [ { "value": "Anchor and wheat", "evidence": "observed" }, { "value": "Flour-dusted wood", "evidence": "observed" } ]
+}

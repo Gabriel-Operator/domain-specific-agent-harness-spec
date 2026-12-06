@@ -1,0 +1,9 @@
+{
+  "type": "object",
+  "required": [
+    "selected_sources"
+  ],
+  "properties": {
+    "selected_sources": {}
+  }
+}

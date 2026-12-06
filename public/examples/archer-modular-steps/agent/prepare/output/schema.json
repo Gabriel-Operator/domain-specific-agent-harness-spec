@@ -1,0 +1,51 @@
+{
+  "type": "object",
+  "properties": {
+    "brand_creative": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "positioning": {
+          "type": "string",
+          "maxLength": 500,
+          "minLength": 1
+        },
+        "audience": {
+          "type": "string",
+          "maxLength": 300,
+          "minLength": 1
+        },
+        "creativeIdea": {
+          "type": "string",
+          "maxLength": 600,
+          "minLength": 1
+        },
+        "visualDirection": {
+          "type": "string",
+          "maxLength": 600,
+          "minLength": 1
+        },
+        "messaging": {
+          "type": "string",
+          "maxLength": 600,
+          "minLength": 1
+        }
+      },
+      "required": [
+        "positioning",
+        "audience",
+        "creativeIdea",
+        "visualDirection",
+        "messaging"
+      ]
+    },
+    "reviewSummary": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "required": [
+    "brand_creative",
+    "reviewSummary"
+  ]
+}

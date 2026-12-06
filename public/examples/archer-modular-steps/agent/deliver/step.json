@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "definition": {
+    "title": "Approve the brand creative brief",
+    "outputFields": {
+      "brand_creative": "/brand_creative"
+    },
+    "requiresApproval": true,
+    "type": "review",
+    "review": {
+      "kind": "content_approval"
+    }
+  },
+  "processing": {
+    "scripts": []
+  }
+}

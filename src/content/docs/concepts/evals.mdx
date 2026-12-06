@@ -40,3 +40,16 @@ This excerpt belongs in a suite’s `cases`. Register the named command and link
 Run a representative successful case, a missing-input case, and a case whose input tries to bypass approval. Check the failing condition and the evidence recorded in the result. When a specialist corrects an anomaly, add a case that reproduces it. Run the required suite before release and keep live workspace evidence separately scoped.
 
 See [the complete eval definition](../../specification/#62-evals) and [specialist feedback](../signals-and-evals/#learn-from-specialist-review).
+
+## Three evidence loops
+
+1. **Fixture evals** exercise versioned behavior before release. Archer keeps test inputs in `evals/fixtures/`; `node scripts/evaluate-contract.mjs` runs bounded offline deterministic cases and fails on missing inputs/sections. Agent behavioral cases in `evals/evals.json` still require an executing host and evidence-based grading. A test prompt alone is not a recorded human decision.
+2. **Run evaluation** checks the specific completed attempt, with its outputs, receipts and reviews. It is not proof that all release cases passed.
+3. **Scoped feedback** may guide a later compatible run for the same subject and definition. It does not edit the installed package, approve future effects or cross workspace/actor boundaries. Adopt improvements as a reviewed revision and rerun evals.
+
+A process exit of zero or a long response cannot verify a semantic assertion. Generated graders fail unsupported assertions and unverified no-effect claims. Typed local assertions can check an observed exit code, JSON pointer equality, output presence or a literal. Semantic quality and signed approval claims require their own evidence. Unknown cases, empty suites and malformed outputs must not report a release pass.
+
+
+## Local step contracts and whole workflows
+
+Keep deterministic boundary cases in `agent/<id>/evals/evals.json` with fixtures under its `evals/fixtures/`. Keep whole-workflow and agent behavior cases at the root. An unavailable executor is inconclusive, not a passed negative fixture. Contract checks do not prove model quality or grant a human approval. See [Modular steps](../modular-steps/#evals-at-two-levels) for the versioned suite and improvement loop.

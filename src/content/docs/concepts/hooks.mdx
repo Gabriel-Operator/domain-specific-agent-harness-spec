@@ -45,3 +45,46 @@ A successful hook for the same invocation and payload can be reused when the run
 When compute cannot confirm the outcome, Gabriel holds the invocation for review. Inspect the existing attempt before starting another. Keep scripts focused on validation so they can be reviewed together with the exact input or output fields they consume.
 
 See [code execution](../code-execution/), [skill folders](../skills/), and [package review](../packaging/), and [Standard Agent Specification’s hook lifecycle](https://standardagentspec.org/0.2.0/specification/hooks/).
+
+## Per-step checks: the version 1 execution contract
+
+Gabriel's native structured steps may declare `stepExecution.schemaVersion: 1`. These are **Gabriel orchestration extensions**, not Agent Skills or MCP standard fields. The executable is root `playbook.json` (portable envelope version 2); `agent/agent-workflow.json` points to it. Do not introduce a second `workflow.json` interpreter.
+
+The order is mapped input → input schema → `beforeWork` scripts → main work → output schema → `afterWork` scripts → acceptance → dependent work. Main work can be a model, source reader, human review or fixed `type: "script"`. Each script reference names a `runtime.scripts` declaration with `event: "step"`. The reference maps only `/input/...` and `/output/...` from that step, never arbitrary run secrets.
+
+```json
+{
+  "id": "prepare", "type": "script", "title": "Prepare review handoff",
+  "instruction": "Build the fixed handoff; do not approve it.",
+  "dependsOn": ["creative"],
+  "inputMappings": {"brief": "/steps/creative/brand_creative"},
+  "outputFields": {"brand_creative": "/brand_creative", "reviewSummary": "/reviewSummary"},
+  "stepExecution": {
+    "schemaVersion": 1,
+    "input": {"type": "object", "properties": {"brief": {"type": "object"}}, "required": ["brief"]},
+    "output": {"type": "object", "properties": {"brand_creative": {"type": "object"}, "reviewSummary": {"type": "string"}}, "required": ["brand_creative", "reviewSummary"]},
+    "beforeWork": [{"scriptId": "check-brief", "inputMappings": {"brief": "/input/brief"}}],
+    "work": {"scriptId": "prepare-handoff", "inputMappings": {"brief": "/input/brief"}},
+    "afterWork": [{"scriptId": "check-brief", "inputMappings": {"brief": "/output/brand_creative"}}]
+  }
+}
+```
+
+This is an excerpt, not a complete import. The [complete Archer package](/domain-specific-agent-harness-spec/examples/archer-brand-steps/playbook.json) declares scripts, schemas and all seven steps. A check must exit zero **and** return JSON `{"ok": true}`. Input/output must also satisfy the declared JSON schemas. A failed or uncertain check prevents dependent dispatch and final acceptance. An after check cannot undo an external effect; validate and approve protected effects before dispatch.
+
+Successful script attempts have durable IDs and evidence receipts. Resuming the same invocation reconciles that attempt instead of repeating it. A changed input, result or review iteration changes the boundary fingerprint. Failed/uncertain attempts are not silently retried as successful checks.
+
+### Three distinct hook boundaries
+
+| Declaration | Boundary | Enforcement |
+| --- | --- | --- |
+| `references/hooks.json.gabrielLifecycle` | Whole-run BeforeTask / AfterTask | Gabriel packaged runtime |
+| `stepExecution.beforeWork` / `afterWork` | Exact named step | Gabriel version 1 step executor |
+| Provider `PreToolUse`, `PostToolUse`, `Stop` | Provider tool/session boundary | Only compatible provider adapters |
+
+`gabriel/hooks.json` and the editor's `runtime/hooks.json` alias are accepted for whole-run hooks; literal imported aliases resolve through the same parser. Duplicate identical lifecycle declarations are deduplicated. Malformed required declarations fail closed. Native workflow visuals show actual task/step contracts, not provider hooks guessed onto a step. Unsupported hosts must reject the required extension rather than treat it as guidance.
+
+
+## Modular step folders
+
+Put a named step’s checks in `agent/<id>/hooks/hooks.json`, its explanation in HOOKS.md and its code in `agent/<id>/processing/scripts/`. The root composes the modules; one loader resolves them into the existing stepExecution contract. Whole-task and provider hooks keep their separate scopes. See [Modular steps](../modular-steps/) for the file format, execution order and complete Archer example.

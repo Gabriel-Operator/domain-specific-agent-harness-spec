@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "beforeWork": [],
+  "afterWork": [
+    {
+      "scriptId": "check-brief",
+      "inputMappings": {
+        "brief": "/output/brand_creative"
+      }
+    }
+  ]
+}

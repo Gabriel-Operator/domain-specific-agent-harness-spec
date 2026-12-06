@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Brand creative brief",
+  "description": "A reusable, brand-level brief. It names no event, offer, date, price or product claim the website does not state.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "positioning",
+    "audience",
+    "creativeIdea",
+    "visualDirection",
+    "photographyDirection",
+    "typographyMood",
+    "messaging",
+    "wordsToUse",
+    "wordsToAvoid"
+  ],
+  "properties": {
+    "positioning": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500,
+      "description": "What the brand stands for and against whom, in one or two sentences."
+    },
+    "audience": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300,
+      "description": "Who the brand speaks to, as the evidence suggests."
+    },
+    "creativeIdea": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 600,
+      "description": "One reusable creative idea campaigns can build on."
+    },
+    "visualDirection": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 600,
+      "description": "Visual principles: palette use, composition, layout."
+    },
+    "photographyDirection": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 600,
+      "description": "How new photos should look."
+    },
+    "typographyMood": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300,
+      "description": "The feel of type, using the licensed recommendations."
+    },
+    "messaging": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 600,
+      "description": "How the brand talks about itself, in its tone of voice."
+    },
+    "wordsToUse": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 12,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 60
+      },
+      "description": "Words and short phrases that fit the brand's voice."
+    },
+    "wordsToAvoid": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 12,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 60
+      },
+      "description": "Words and phrases that would sound off-brand."
+    }
+  }
+}

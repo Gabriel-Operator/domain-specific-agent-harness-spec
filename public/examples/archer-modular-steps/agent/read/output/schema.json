@@ -1,0 +1,142 @@
+{
+  "type": "object",
+  "properties": {
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "url": {
+          "type": "string",
+          "maxLength": 2000
+        }
+      },
+      "required": [
+        "url"
+      ]
+    },
+    "evidence": {
+      "type": "object",
+      "properties": {
+        "identity": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "maxLength": 300
+            },
+            "handle": {
+              "type": "string",
+              "maxLength": 100
+            },
+            "bio": {
+              "type": "string",
+              "maxLength": 2000
+            }
+          },
+          "required": [
+            "name",
+            "handle",
+            "bio"
+          ],
+          "additionalProperties": false
+        },
+        "images": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "maxLength": 160
+              },
+              "permalink": {
+                "type": "string",
+                "maxLength": 2000
+              },
+              "representation": {
+                "type": "string",
+                "maxLength": 30,
+                "enum": [
+                  "profile_picture",
+                  "thumbnail",
+                  "original"
+                ]
+              },
+              "altText": {
+                "type": "string",
+                "maxLength": 1000
+              },
+              "caption": {
+                "type": "string",
+                "maxLength": 2000
+              },
+              "width": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 1600
+              },
+              "height": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 1600
+              },
+              "contentHash": {
+                "type": "string",
+                "maxLength": 64
+              }
+            },
+            "required": [
+              "id",
+              "permalink",
+              "representation",
+              "altText",
+              "caption",
+              "width",
+              "height",
+              "contentHash"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 13,
+          "minItems": 1
+        },
+        "completeness": {
+          "type": "string",
+          "maxLength": 20,
+          "enum": [
+            "accessible",
+            "limited"
+          ]
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 40,
+            "enum": [
+              "login_wall",
+              "private_content",
+              "captcha",
+              "thumbnails_only",
+              "captions_unavailable",
+              "media_unavailable",
+              "time_limit"
+            ]
+          },
+          "maxItems": 7
+        }
+      },
+      "required": [
+        "identity",
+        "images",
+        "completeness",
+        "limitations"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "source",
+    "evidence"
+  ]
+}

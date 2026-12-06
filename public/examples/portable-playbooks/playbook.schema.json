@@ -14,7 +14,105 @@
               "type": "object",
               "properties": {
                 "runEvaluation": {
-                  "$ref": "#/definitions/PlaybookRunEvaluation"
+                  "type": "object",
+                  "properties": {
+                    "checks": {
+                      "type": "array",
+                      "items": {
+                        "anyOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 80
+                              },
+                              "required": {
+                                "type": "boolean",
+                                "default": true
+                              },
+                              "type": {
+                                "type": "string",
+                                "const": "output_contains"
+                              },
+                              "value": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 500
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "type",
+                              "value"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "$ref": "#/definitions/PortablePlaybook/properties/definition/anyOf/0/properties/runEvaluation/properties/checks/items/anyOf/0/properties/id"
+                              },
+                              "required": {
+                                "$ref": "#/definitions/PortablePlaybook/properties/definition/anyOf/0/properties/runEvaluation/properties/checks/items/anyOf/0/properties/required"
+                              },
+                              "type": {
+                                "type": "string",
+                                "const": "output_present"
+                              },
+                              "field": {
+                                "$ref": "#/definitions/PortablePlaybook/properties/definition/anyOf/0/properties/runEvaluation/properties/checks/items/anyOf/0/properties/value"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "type",
+                              "field"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "$ref": "#/definitions/PortablePlaybook/properties/definition/anyOf/0/properties/runEvaluation/properties/checks/items/anyOf/0/properties/id"
+                              },
+                              "required": {
+                                "$ref": "#/definitions/PortablePlaybook/properties/definition/anyOf/0/properties/runEvaluation/properties/checks/items/anyOf/0/properties/required"
+                              },
+                              "type": {
+                                "type": "string",
+                                "const": "artifact_exists"
+                              },
+                              "kind": {
+                                "$ref": "#/definitions/PortablePlaybook/properties/definition/anyOf/0/properties/runEvaluation/properties/checks/items/anyOf/0/properties/value"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "type",
+                              "kind"
+                            ],
+                            "additionalProperties": false
+                          }
+                        ]
+                      },
+                      "minItems": 1,
+                      "maxItems": 24
+                    }
+                  },
+                  "required": [
+                    "checks"
+                  ],
+                  "additionalProperties": false
+                },
+                "teamId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 160,
+                  "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._:-]*$"
                 },
                 "schemaVersion": {
                   "type": "number",
@@ -31,13 +129,15 @@
                           "gabriel",
                           "openai-sdk",
                           "openai-hosted",
+                          "claude-sdk",
                           "claude-managed",
                           "google-adk",
-                          "gemini-hosted"
+                          "gemini-hosted",
+                          "cursor-sdk"
                         ]
                       },
                       "minItems": 1,
-                      "maxItems": 6,
+                      "maxItems": 8,
                       "default": [
                         "gabriel"
                       ]
@@ -62,9 +162,11 @@
                               "gabriel",
                               "openai-sdk",
                               "openai-hosted",
+                              "claude-sdk",
                               "claude-managed",
                               "google-adk",
-                              "gemini-hosted"
+                              "gemini-hosted",
+                              "cursor-sdk"
                             ]
                           }
                         },
@@ -95,17 +197,7 @@
                       "additionalProperties": true
                     },
                     "output": {
-                      "type": "object",
-                      "properties": {
-                        "type": {
-                          "type": "string",
-                          "const": "object"
-                        }
-                      },
-                      "required": [
-                        "type"
-                      ],
-                      "additionalProperties": true
+                      "$ref": "#/definitions/PortablePlaybook/properties/definition/anyOf/0/properties/runtime/properties/input"
                     },
                     "skills": {
                       "type": "array",
@@ -113,9 +205,7 @@
                         "type": "object",
                         "properties": {
                           "id": {
-                            "type": "string",
-                            "maxLength": 160,
-                            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+                            "$ref": "#/definitions/PortablePlaybook/properties/definition/anyOf/0/properties/runtime/properties/agent/properties/models/additionalProperties"
                           },
                           "source": {
                             "anyOf": [
@@ -139,9 +229,15 @@
                                     "pattern": "^[0-9a-f]{40}$"
                                   },
                                   "path": {
-                                    "type": "string",
-                                    "maxLength": 200,
-                                    "pattern": "^[a-zA-Z0-9_][a-zA-Z0-9_.-]*(?:\\/[a-zA-Z0-9_][a-zA-Z0-9_.-]*)*$"
+                                    "anyOf": [
+                                      {
+                                        "type": "string",
+                                        "const": ""
+                                      },
+                                      {
+                                        "type": "string"
+                                      }
+                                    ]
                                   }
                                 },
                                 "required": [
@@ -192,9 +288,7 @@
                                     "additionalProperties": false
                                   },
                                   "path": {
-                                    "type": "string",
-                                    "maxLength": 200,
-                                    "pattern": "^[a-zA-Z0-9_][a-zA-Z0-9_.-]*(?:\\/[a-zA-Z0-9_][a-zA-Z0-9_.-]*)*$"
+                                    "$ref": "#/definitions/PortablePlaybook/properties/definition/anyOf/0/properties/runtime/properties/skills/items/properties/source/anyOf/0/properties/path/anyOf/1"
                                   }
                                 },
                                 "required": [
@@ -226,19 +320,16 @@
                         "type": "object",
                         "properties": {
                           "id": {
-                            "type": "string",
-                            "maxLength": 160,
-                            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+                            "$ref": "#/definitions/PortablePlaybook/properties/definition/anyOf/0/properties/runtime/properties/agent/properties/models/additionalProperties"
                           },
                           "skill": {
-                            "type": "string",
-                            "maxLength": 160,
-                            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+                            "$ref": "#/definitions/PortablePlaybook/properties/definition/anyOf/0/properties/runtime/properties/agent/properties/models/additionalProperties"
                           },
                           "path": {
-                            "type": "string",
-                            "maxLength": 200,
-                            "pattern": "^[a-zA-Z0-9_][a-zA-Z0-9_.-]*(?:\\/[a-zA-Z0-9_][a-zA-Z0-9_.-]*)*$"
+                            "$ref": "#/definitions/PortablePlaybook/properties/definition/anyOf/0/properties/runtime/properties/skills/items/properties/source/anyOf/0/properties/path/anyOf/1"
+                          },
+                          "stepModule": {
+                            "$ref": "#/definitions/PortablePlaybook/properties/definition/anyOf/0/properties/runtime/properties/agent/properties/models/additionalProperties"
                           },
                           "interpreter": {
                             "type": "string",
@@ -252,40 +343,62 @@
                             "enum": [
                               "BeforeTask",
                               "AfterTask",
-                              "tool"
+                              "tool",
+                              "step"
                             ]
                           },
                           "input": {
-                            "type": "object",
-                            "properties": {
-                              "type": {
-                                "type": "string",
-                                "const": "object"
-                              }
-                            },
-                            "required": [
-                              "type"
-                            ],
-                            "additionalProperties": true
+                            "$ref": "#/definitions/PortablePlaybook/properties/definition/anyOf/0/properties/runtime/properties/input"
                           },
                           "output": {
-                            "type": "object",
-                            "properties": {
-                              "type": {
-                                "type": "string",
-                                "const": "object"
-                              }
-                            },
-                            "required": [
-                              "type"
-                            ],
-                            "additionalProperties": true
+                            "$ref": "#/definitions/PortablePlaybook/properties/definition/anyOf/0/properties/runtime/properties/input"
                           },
                           "timeoutSeconds": {
                             "type": "integer",
                             "minimum": 1,
                             "maximum": 120,
                             "default": 30
+                          },
+                          "artifacts": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "path": {
+                                  "$ref": "#/definitions/PortablePlaybook/properties/definition/anyOf/0/properties/runtime/properties/skills/items/properties/source/anyOf/0/properties/path/anyOf/1"
+                                },
+                                "field": {
+                                  "$ref": "#/definitions/PortablePlaybook/properties/definition/anyOf/0/properties/runtime/properties/agent/properties/models/additionalProperties"
+                                },
+                                "mimeType": {
+                                  "type": "string",
+                                  "enum": [
+                                    "application/pdf",
+                                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                                    "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                                    "image/png",
+                                    "video/mp4"
+                                  ]
+                                },
+                                "maxBytes": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 16777216
+                                },
+                                "optional": {
+                                  "type": "boolean",
+                                  "default": false
+                                }
+                              },
+                              "required": [
+                                "path",
+                                "field",
+                                "mimeType",
+                                "maxBytes"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "maxItems": 8
                           }
                         },
                         "required": [
@@ -298,8 +411,34 @@
                         ],
                         "additionalProperties": false
                       },
-                      "maxItems": 20,
+                      "maxItems": 128,
                       "default": []
+                    },
+                    "environment": {
+                      "type": "object",
+                      "properties": {
+                        "pythonModules": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z_][A-Za-z0-9_.]{0,79}$"
+                          },
+                          "maxItems": 30
+                        },
+                        "commands": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "maxLength": 80,
+                            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$"
+                          },
+                          "maxItems": 30
+                        }
+                      },
+                      "required": [
+                        "commands"
+                      ],
+                      "additionalProperties": false
                     },
                     "tools": {
                       "type": "array",
@@ -307,19 +446,13 @@
                         "type": "object",
                         "properties": {
                           "id": {
-                            "type": "string",
-                            "maxLength": 160,
-                            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+                            "$ref": "#/definitions/PortablePlaybook/properties/definition/anyOf/0/properties/runtime/properties/agent/properties/models/additionalProperties"
                           },
                           "requirement": {
-                            "type": "string",
-                            "maxLength": 160,
-                            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+                            "$ref": "#/definitions/PortablePlaybook/properties/definition/anyOf/0/properties/runtime/properties/agent/properties/models/additionalProperties"
                           },
                           "operation": {
-                            "type": "string",
-                            "maxLength": 160,
-                            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+                            "$ref": "#/definitions/PortablePlaybook/properties/definition/anyOf/0/properties/runtime/properties/agent/properties/models/additionalProperties"
                           },
                           "effect": {
                             "type": "string",
@@ -330,30 +463,10 @@
                             ]
                           },
                           "input": {
-                            "type": "object",
-                            "properties": {
-                              "type": {
-                                "type": "string",
-                                "const": "object"
-                              }
-                            },
-                            "required": [
-                              "type"
-                            ],
-                            "additionalProperties": true
+                            "$ref": "#/definitions/PortablePlaybook/properties/definition/anyOf/0/properties/runtime/properties/input"
                           },
                           "output": {
-                            "type": "object",
-                            "properties": {
-                              "type": {
-                                "type": "string",
-                                "const": "object"
-                              }
-                            },
-                            "required": [
-                              "type"
-                            ],
-                            "additionalProperties": true
+                            "$ref": "#/definitions/PortablePlaybook/properties/definition/anyOf/0/properties/runtime/properties/input"
                           }
                         },
                         "required": [
@@ -375,14 +488,10 @@
                         "type": "object",
                         "properties": {
                           "id": {
-                            "type": "string",
-                            "maxLength": 160,
-                            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+                            "$ref": "#/definitions/PortablePlaybook/properties/definition/anyOf/0/properties/runtime/properties/agent/properties/models/additionalProperties"
                           },
                           "playbook": {
-                            "type": "string",
-                            "maxLength": 160,
-                            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+                            "$ref": "#/definitions/PortablePlaybook/properties/definition/anyOf/0/properties/runtime/properties/agent/properties/models/additionalProperties"
                           },
                           "mode": {
                             "type": "string",
@@ -394,9 +503,7 @@
                           "fields": {
                             "type": "array",
                             "items": {
-                              "type": "string",
-                              "maxLength": 160,
-                              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+                              "$ref": "#/definitions/PortablePlaybook/properties/definition/anyOf/0/properties/runtime/properties/agent/properties/models/additionalProperties"
                             },
                             "maxItems": 30,
                             "default": []
@@ -420,7 +527,85 @@
                           "enum": [
                             "text",
                             "sandbox",
-                            "realtime"
+                            "realtime",
+                            "decision"
+                          ]
+                        },
+                        "question": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "type": {
+                                  "type": "string",
+                                  "const": "boolean"
+                                },
+                                "instructions": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 4000
+                                }
+                              },
+                              "required": [
+                                "type",
+                                "instructions"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "type": {
+                                  "type": "string",
+                                  "const": "choice"
+                                },
+                                "instructions": {
+                                  "$ref": "#/definitions/PortablePlaybook/properties/definition/anyOf/0/properties/runtime/properties/execution/properties/question/anyOf/0/properties/instructions"
+                                },
+                                "options": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 400
+                                  },
+                                  "minItems": 2,
+                                  "maxItems": 20
+                                }
+                              },
+                              "required": [
+                                "type",
+                                "instructions",
+                                "options"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "type": {
+                                  "type": "string",
+                                  "const": "score"
+                                },
+                                "instructions": {
+                                  "$ref": "#/definitions/PortablePlaybook/properties/definition/anyOf/0/properties/runtime/properties/execution/properties/question/anyOf/0/properties/instructions"
+                                },
+                                "levels": {
+                                  "type": "array",
+                                  "items": {
+                                    "$ref": "#/definitions/PortablePlaybook/properties/definition/anyOf/0/properties/runtime/properties/execution/properties/question/anyOf/1/properties/options/items"
+                                  },
+                                  "minItems": 2,
+                                  "maxItems": 10
+                                }
+                              },
+                              "required": [
+                                "type",
+                                "instructions",
+                                "levels"
+                              ],
+                              "additionalProperties": false
+                            }
                           ]
                         },
                         "voice": {
@@ -457,22 +642,10 @@
                             ]
                           },
                           "tool": {
-                            "type": "string",
-                            "maxLength": 160,
-                            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+                            "$ref": "#/definitions/PortablePlaybook/properties/definition/anyOf/0/properties/runtime/properties/agent/properties/models/additionalProperties"
                           },
                           "schema": {
-                            "type": "object",
-                            "properties": {
-                              "type": {
-                                "type": "string",
-                                "const": "object"
-                              }
-                            },
-                            "required": [
-                              "type"
-                            ],
-                            "additionalProperties": true
+                            "$ref": "#/definitions/PortablePlaybook/properties/definition/anyOf/0/properties/runtime/properties/input"
                           }
                         },
                         "required": [
@@ -522,10 +695,7 @@
                   "additionalProperties": false
                 },
                 "key": {
-                  "type": "string",
-                  "minLength": 1,
-                  "maxLength": 160,
-                  "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._:-]*$"
+                  "$ref": "#/definitions/PortablePlaybook/properties/definition/anyOf/0/properties/teamId"
                 },
                 "name": {
                   "type": "string",
@@ -536,16 +706,21 @@
                   "type": "integer",
                   "exclusiveMinimum": 0
                 },
+                "skillMode": {
+                  "type": "string",
+                  "enum": [
+                    "unconfigured",
+                    "guidance",
+                    "declared"
+                  ]
+                },
                 "inputs": {
                   "type": "array",
                   "items": {
                     "type": "object",
                     "properties": {
                       "key": {
-                        "type": "string",
-                        "minLength": 1,
-                        "maxLength": 160,
-                        "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._:-]*$"
+                        "$ref": "#/definitions/PortablePlaybook/properties/definition/anyOf/0/properties/teamId"
                       },
                       "label": {
                         "type": "string",
@@ -554,6 +729,33 @@
                       },
                       "required": {
                         "type": "boolean"
+                      },
+                      "format": {
+                        "type": "string",
+                        "enum": [
+                          "text",
+                          "image",
+                          "video",
+                          "audio",
+                          "pdf",
+                          "file",
+                          "record",
+                          "list",
+                          "boolean",
+                          "choice",
+                          "number",
+                          "folder"
+                        ]
+                      },
+                      "options": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 400
+                        },
+                        "minItems": 1,
+                        "maxItems": 50
                       }
                     },
                     "required": [
@@ -566,16 +768,39 @@
                   "maxItems": 50,
                   "default": []
                 },
+                "fileInput": {
+                  "type": "object",
+                  "properties": {
+                    "destination": {
+                      "type": "string",
+                      "enum": [
+                        "gabriel",
+                        "obsidian-local"
+                      ]
+                    },
+                    "queryInput": {
+                      "$ref": "#/definitions/PortablePlaybook/properties/definition/anyOf/0/properties/teamId"
+                    },
+                    "collection": {
+                      "$ref": "#/definitions/PortablePlaybook/properties/definition/anyOf/0/properties/teamId"
+                    },
+                    "requiresOriginal": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "destination",
+                    "queryInput"
+                  ],
+                  "additionalProperties": false
+                },
                 "requirements": {
                   "type": "array",
                   "items": {
                     "type": "object",
                     "properties": {
                       "id": {
-                        "type": "string",
-                        "minLength": 1,
-                        "maxLength": 160,
-                        "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._:-]*$"
+                        "$ref": "#/definitions/PortablePlaybook/properties/definition/anyOf/0/properties/teamId"
                       },
                       "label": {
                         "type": "string",
@@ -592,10 +817,7 @@
                       "providers": {
                         "type": "array",
                         "items": {
-                          "type": "string",
-                          "minLength": 1,
-                          "maxLength": 160,
-                          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._:-]*$"
+                          "$ref": "#/definitions/PortablePlaybook/properties/definition/anyOf/0/properties/teamId"
                         },
                         "minItems": 1,
                         "maxItems": 100
@@ -603,10 +825,7 @@
                       "operations": {
                         "type": "array",
                         "items": {
-                          "type": "string",
-                          "minLength": 1,
-                          "maxLength": 160,
-                          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._:-]*$"
+                          "$ref": "#/definitions/PortablePlaybook/properties/definition/anyOf/0/properties/teamId"
                         },
                         "minItems": 1,
                         "maxItems": 50
@@ -616,10 +835,28 @@
                         "default": false
                       },
                       "appId": {
-                        "type": "string",
-                        "minLength": 1,
-                        "maxLength": 160,
-                        "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._:-]*$"
+                        "$ref": "#/definitions/PortablePlaybook/properties/definition/anyOf/0/properties/teamId"
+                      },
+                      "connectorDefinition": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "$ref": "#/definitions/PortablePlaybook/properties/definition/anyOf/0/properties/teamId"
+                          },
+                          "revision": {
+                            "type": "integer",
+                            "exclusiveMinimum": 0
+                          },
+                          "manifestDigest": {
+                            "type": "string",
+                            "pattern": "^[a-f0-9]{64}$"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "revision"
+                        ],
+                        "additionalProperties": false
                       }
                     },
                     "required": [
@@ -637,13 +874,53 @@
                 "outputFields": {
                   "type": "array",
                   "items": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 160,
-                    "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._:-]*$"
+                    "$ref": "#/definitions/PortablePlaybook/properties/definition/anyOf/0/properties/teamId"
                   },
                   "maxItems": 100,
                   "default": []
+                },
+                "outputModality": {
+                  "type": "string",
+                  "enum": [
+                    "text",
+                    "image",
+                    "video",
+                    "audio",
+                    "pdf",
+                    "file",
+                    "record",
+                    "list",
+                    "boolean",
+                    "choice",
+                    "number"
+                  ]
+                },
+                "outputDisplayFormat": {
+                  "type": "string",
+                  "enum": [
+                    "text",
+                    "image",
+                    "video",
+                    "audio",
+                    "pdf",
+                    "file",
+                    "record",
+                    "list",
+                    "boolean",
+                    "choice",
+                    "number"
+                  ]
+                },
+                "evaluationSubjectInputs": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/definitions/PortablePlaybook/properties/definition/anyOf/0/properties/teamId"
+                  },
+                  "minItems": 1,
+                  "maxItems": 50
+                },
+                "replacesCommand": {
+                  "$ref": "#/definitions/PortablePlaybook/properties/definition/anyOf/0/properties/teamId"
                 },
                 "kind": {
                   "type": "string",
@@ -652,235 +929,461 @@
                 "steps": {
                   "type": "array",
                   "items": {
-                    "type": "object",
-                    "properties": {
-                      "id": {
-                        "type": "string",
-                        "minLength": 1,
-                        "maxLength": 160,
-                        "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._:-]*$"
-                      },
-                      "title": {
-                        "type": "string",
-                        "minLength": 1,
-                        "maxLength": 160
-                      },
-                      "instruction": {
-                        "type": "string",
-                        "minLength": 1,
-                        "maxLength": 12000
-                      },
-                      "dependsOn": {
-                        "type": "array",
-                        "items": {
-                          "type": "string",
-                          "minLength": 1,
-                          "maxLength": 160,
-                          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._:-]*$"
-                        },
-                        "maxItems": 32,
-                        "default": []
-                      },
-                      "type": {
-                        "type": "string",
-                        "enum": [
-                          "reason",
-                          "connector_operation",
-                          "playbook",
-                          "wait_until"
-                        ]
-                      },
-                      "operation": {
+                    "anyOf": [
+                      {
                         "type": "object",
                         "properties": {
-                          "requirementId": {
+                          "id": {
+                            "$ref": "#/definitions/PortablePlaybook/properties/definition/anyOf/0/properties/teamId"
+                          },
+                          "title": {
                             "type": "string",
                             "minLength": 1,
-                            "maxLength": 160,
-                            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._:-]*$"
+                            "maxLength": 160
                           },
-                          "operationId": {
+                          "instruction": {
                             "type": "string",
                             "minLength": 1,
-                            "maxLength": 160,
-                            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._:-]*$"
+                            "maxLength": 12000
                           },
-                          "values": {
-                            "type": "object",
-                            "additionalProperties": {
-                              "type": "string",
-                              "maxLength": 1000
+                          "module": {
+                            "type": "string",
+                            "pattern": "^(?:agent|steps)\\/[a-zA-Z0-9][a-zA-Z0-9_-]*\\/step\\.json$"
+                          },
+                          "dependsOn": {
+                            "type": "array",
+                            "items": {
+                              "$ref": "#/definitions/PortablePlaybook/properties/definition/anyOf/0/properties/teamId"
                             },
-                            "default": {}
+                            "maxItems": 32,
+                            "default": []
                           },
-                          "effect": {
+                          "type": {
                             "type": "string",
                             "enum": [
-                              "read",
-                              "write",
-                              "process"
+                              "reason",
+                              "review",
+                              "script",
+                              "connector_operation",
+                              "playbook",
+                              "wait_until",
+                              "publish_page",
+                              "publish_list",
+                              "command",
+                              "read_source",
+                              "generate_media"
                             ]
                           },
-                          "safety": {
-                            "type": "string",
-                            "enum": [
-                              "member_briefing",
-                              "consented_meeting"
-                            ]
-                          },
-                          "remoteId": {
-                            "type": "string",
-                            "maxLength": 1000
-                          },
-                          "expectedRevision": {
-                            "type": "string",
-                            "maxLength": 1000
-                          },
-                          "completion": {
+                          "stepExecution": {
                             "type": "object",
                             "properties": {
+                              "schemaVersion": {
+                                "type": "number",
+                                "const": 1
+                              },
+                              "input": {
+                                "type": "object",
+                                "properties": {
+                                  "type": {
+                                    "type": "string",
+                                    "const": "object"
+                                  }
+                                },
+                                "required": [
+                                  "type"
+                                ],
+                                "additionalProperties": true
+                              },
+                              "output": {
+                                "type": "object",
+                                "properties": {
+                                  "type": {
+                                    "type": "string",
+                                    "const": "object"
+                                  }
+                                },
+                                "required": [
+                                  "type"
+                                ],
+                                "additionalProperties": true
+                              },
+                              "beforeWork": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "scriptId": {
+                                      "$ref": "#/definitions/PortablePlaybook/properties/definition/anyOf/0/properties/teamId"
+                                    },
+                                    "inputMappings": {
+                                      "type": "object",
+                                      "additionalProperties": {
+                                        "type": "string",
+                                        "maxLength": 1000
+                                      },
+                                      "default": {}
+                                    }
+                                  },
+                                  "required": [
+                                    "scriptId"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                "maxItems": 10,
+                                "default": []
+                              },
+                              "work": {
+                                "$ref": "#/definitions/PortablePlaybook/properties/definition/anyOf/0/properties/steps/items/anyOf/0/properties/stepExecution/properties/beforeWork/items"
+                              },
+                              "afterWork": {
+                                "type": "array",
+                                "items": {
+                                  "$ref": "#/definitions/PortablePlaybook/properties/definition/anyOf/0/properties/steps/items/anyOf/0/properties/stepExecution/properties/beforeWork/items"
+                                },
+                                "maxItems": 10,
+                                "default": []
+                              }
+                            },
+                            "required": [
+                              "schemaVersion",
+                              "input",
+                              "output"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "operation": {
+                            "type": "object",
+                            "properties": {
+                              "requirementId": {
+                                "$ref": "#/definitions/PortablePlaybook/properties/definition/anyOf/0/properties/teamId"
+                              },
                               "operationId": {
-                                "type": "string",
-                                "minLength": 1,
-                                "maxLength": 160,
-                                "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._:-]*$"
+                                "$ref": "#/definitions/PortablePlaybook/properties/definition/anyOf/0/properties/teamId"
                               },
                               "values": {
                                 "type": "object",
                                 "additionalProperties": {
-                                  "type": "string",
-                                  "maxLength": 1000
+                                  "$ref": "#/definitions/PortablePlaybook/properties/definition/anyOf/0/properties/steps/items/anyOf/0/properties/stepExecution/properties/beforeWork/items/properties/inputMappings/additionalProperties"
                                 },
                                 "default": {}
                               },
-                              "statePath": {
+                              "effect": {
                                 "type": "string",
-                                "maxLength": 1000
+                                "enum": [
+                                  "read",
+                                  "write",
+                                  "process"
+                                ]
                               },
-                              "success": {
-                                "type": "array",
-                                "items": {
-                                  "type": "string"
+                              "safety": {
+                                "type": "string",
+                                "enum": [
+                                  "member_briefing",
+                                  "consented_meeting"
+                                ]
+                              },
+                              "remoteId": {
+                                "$ref": "#/definitions/PortablePlaybook/properties/definition/anyOf/0/properties/steps/items/anyOf/0/properties/stepExecution/properties/beforeWork/items/properties/inputMappings/additionalProperties"
+                              },
+                              "expectedRevision": {
+                                "$ref": "#/definitions/PortablePlaybook/properties/definition/anyOf/0/properties/steps/items/anyOf/0/properties/stepExecution/properties/beforeWork/items/properties/inputMappings/additionalProperties"
+                              },
+                              "completion": {
+                                "type": "object",
+                                "properties": {
+                                  "operationId": {
+                                    "$ref": "#/definitions/PortablePlaybook/properties/definition/anyOf/0/properties/teamId"
+                                  },
+                                  "values": {
+                                    "type": "object",
+                                    "additionalProperties": {
+                                      "$ref": "#/definitions/PortablePlaybook/properties/definition/anyOf/0/properties/steps/items/anyOf/0/properties/stepExecution/properties/beforeWork/items/properties/inputMappings/additionalProperties"
+                                    },
+                                    "default": {}
+                                  },
+                                  "statePath": {
+                                    "$ref": "#/definitions/PortablePlaybook/properties/definition/anyOf/0/properties/steps/items/anyOf/0/properties/stepExecution/properties/beforeWork/items/properties/inputMappings/additionalProperties"
+                                  },
+                                  "success": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string"
+                                    },
+                                    "minItems": 1
+                                  },
+                                  "failure": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string"
+                                    },
+                                    "default": []
+                                  },
+                                  "intervalSeconds": {
+                                    "type": "integer",
+                                    "minimum": 15,
+                                    "maximum": 3600,
+                                    "default": 60
+                                  },
+                                  "deadlineSeconds": {
+                                    "type": "integer",
+                                    "minimum": 30,
+                                    "maximum": 604800
+                                  }
                                 },
-                                "minItems": 1
-                              },
-                              "failure": {
-                                "type": "array",
-                                "items": {
-                                  "type": "string"
-                                },
-                                "default": []
-                              },
-                              "intervalSeconds": {
-                                "type": "integer",
-                                "minimum": 15,
-                                "maximum": 3600,
-                                "default": 60
-                              },
-                              "deadlineSeconds": {
-                                "type": "integer",
-                                "minimum": 30,
-                                "maximum": 604800
+                                "required": [
+                                  "operationId",
+                                  "statePath",
+                                  "success",
+                                  "deadlineSeconds"
+                                ],
+                                "additionalProperties": false
                               }
                             },
                             "required": [
+                              "requirementId",
                               "operationId",
-                              "statePath",
-                              "success",
-                              "deadlineSeconds"
+                              "effect"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "playbookKey": {
+                            "$ref": "#/definitions/PortablePlaybook/properties/definition/anyOf/0/properties/teamId"
+                          },
+                          "skillPath": {
+                            "type": "string",
+                            "maxLength": 71,
+                            "pattern": "^skills\\/[a-z0-9]+(?:-[a-z0-9]+)*$"
+                          },
+                          "command": {
+                            "type": "object",
+                            "properties": {
+                              "trigger": {
+                                "$ref": "#/definitions/PortablePlaybook/properties/definition/anyOf/0/properties/teamId"
+                              }
+                            },
+                            "required": [
+                              "trigger"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "source": {
+                            "type": "object",
+                            "properties": {
+                              "url": {
+                                "$ref": "#/definitions/PortablePlaybook/properties/definition/anyOf/0/properties/steps/items/anyOf/0/properties/stepExecution/properties/beforeWork/items/properties/inputMappings/additionalProperties"
+                              },
+                              "maxImages": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 13,
+                                "default": 6
+                              },
+                              "profile": {
+                                "type": "string",
+                                "const": "brand_evidence"
+                              }
+                            },
+                            "required": [
+                              "url"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "sourceImages": {
+                            "$ref": "#/definitions/PortablePlaybook/properties/definition/anyOf/0/properties/steps/items/anyOf/0/properties/stepExecution/properties/beforeWork/items/properties/inputMappings/additionalProperties"
+                          },
+                          "review": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "kind": {
+                                    "type": "string",
+                                    "const": "source_permission"
+                                  },
+                                  "candidates": {
+                                    "$ref": "#/definitions/PortablePlaybook/properties/definition/anyOf/0/properties/steps/items/anyOf/0/properties/stepExecution/properties/beforeWork/items/properties/inputMappings/additionalProperties"
+                                  },
+                                  "maxSelections": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 6
+                                  }
+                                },
+                                "required": [
+                                  "kind",
+                                  "candidates",
+                                  "maxSelections"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "kind": {
+                                    "type": "string",
+                                    "enum": [
+                                      "input_confirmation",
+                                      "content_approval"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "kind"
+                                ],
+                                "additionalProperties": false
+                              }
+                            ]
+                          },
+                          "media": {
+                            "type": "object",
+                            "properties": {
+                              "kind": {
+                                "type": "string",
+                                "enum": [
+                                  "image",
+                                  "video",
+                                  "audio"
+                                ]
+                              },
+                              "prompt": {
+                                "$ref": "#/definitions/PortablePlaybook/properties/definition/anyOf/0/properties/steps/items/anyOf/0/properties/stepExecution/properties/beforeWork/items/properties/inputMappings/additionalProperties"
+                              },
+                              "references": {
+                                "$ref": "#/definitions/PortablePlaybook/properties/definition/anyOf/0/properties/steps/items/anyOf/0/properties/stepExecution/properties/beforeWork/items/properties/inputMappings/additionalProperties"
+                              },
+                              "count": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 4,
+                                "default": 1
+                              },
+                              "aspectRatio": {
+                                "type": "string",
+                                "enum": [
+                                  "1:1",
+                                  "4:5",
+                                  "9:16",
+                                  "16:9"
+                                ],
+                                "default": "4:5"
+                              }
+                            },
+                            "required": [
+                              "kind",
+                              "prompt"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "inputMappings": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "$ref": "#/definitions/PortablePlaybook/properties/definition/anyOf/0/properties/steps/items/anyOf/0/properties/stepExecution/properties/beforeWork/items/properties/inputMappings/additionalProperties"
+                            },
+                            "default": {}
+                          },
+                          "outputFields": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "$ref": "#/definitions/PortablePlaybook/properties/definition/anyOf/0/properties/steps/items/anyOf/0/properties/stepExecution/properties/beforeWork/items/properties/inputMappings/additionalProperties"
+                            },
+                            "default": {}
+                          },
+                          "waitUntil": {
+                            "$ref": "#/definitions/PortablePlaybook/properties/definition/anyOf/0/properties/steps/items/anyOf/0/properties/stepExecution/properties/beforeWork/items/properties/inputMappings/additionalProperties"
+                          },
+                          "requiresApproval": {
+                            "type": "boolean",
+                            "default": false
+                          },
+                          "revisionTarget": {
+                            "anyOf": [
+                              {
+                                "$ref": "#/definitions/PortablePlaybook/properties/definition/anyOf/0/properties/teamId"
+                              },
+                              {
+                                "type": "string",
+                                "const": "$inputs"
+                              }
+                            ]
+                          },
+                          "publication": {
+                            "type": "object",
+                            "properties": {
+                              "target": {
+                                "$ref": "#/definitions/PortablePlaybook/properties/definition/anyOf/0/properties/teamId"
+                              },
+                              "fields": {
+                                "type": "object",
+                                "additionalProperties": {
+                                  "$ref": "#/definitions/PortablePlaybook/properties/definition/anyOf/0/properties/steps/items/anyOf/0/properties/stepExecution/properties/beforeWork/items/properties/inputMappings/additionalProperties"
+                                }
+                              },
+                              "recordId": {
+                                "$ref": "#/definitions/PortablePlaybook/properties/definition/anyOf/0/properties/steps/items/anyOf/0/properties/stepExecution/properties/beforeWork/items/properties/inputMappings/additionalProperties"
+                              },
+                              "expectedUpdatedAt": {
+                                "$ref": "#/definitions/PortablePlaybook/properties/definition/anyOf/0/properties/steps/items/anyOf/0/properties/stepExecution/properties/beforeWork/items/properties/inputMappings/additionalProperties"
+                              }
+                            },
+                            "required": [
+                              "target",
+                              "fields"
                             ],
                             "additionalProperties": false
                           }
                         },
                         "required": [
-                          "requirementId",
-                          "operationId",
-                          "effect"
+                          "id",
+                          "title",
+                          "instruction",
+                          "type"
                         ],
                         "additionalProperties": false
                       },
-                      "playbookKey": {
-                        "type": "string",
-                        "minLength": 1,
-                        "maxLength": 160,
-                        "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._:-]*$"
-                      },
-                      "inputMappings": {
-                        "type": "object",
-                        "additionalProperties": {
-                          "type": "string",
-                          "maxLength": 1000
-                        },
-                        "default": {}
-                      },
-                      "outputFields": {
-                        "type": "object",
-                        "additionalProperties": {
-                          "type": "string",
-                          "maxLength": 1000
-                        },
-                        "default": {}
-                      },
-                      "waitUntil": {
-                        "type": "string",
-                        "maxLength": 1000
-                      },
-                      "requiresApproval": {
-                        "type": "boolean",
-                        "default": false
-                      },
-                      "publication": {
+                      {
                         "type": "object",
                         "properties": {
-                          "target": {
-                            "type": "string",
-                            "minLength": 1,
-                            "maxLength": 160,
-                            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._:-]*$"
+                          "id": {
+                            "$ref": "#/definitions/PortablePlaybook/properties/definition/anyOf/0/properties/teamId"
                           },
-                          "fields": {
+                          "module": {
+                            "type": "string",
+                            "pattern": "^(?:agent|steps)\\/[a-zA-Z0-9][a-zA-Z0-9_-]*\\/step\\.json$"
+                          },
+                          "dependsOn": {
+                            "type": "array",
+                            "items": {
+                              "$ref": "#/definitions/PortablePlaybook/properties/definition/anyOf/0/properties/teamId"
+                            },
+                            "maxItems": 32,
+                            "default": []
+                          },
+                          "inputMappings": {
                             "type": "object",
                             "additionalProperties": {
-                              "type": "string",
-                              "maxLength": 1000
-                            }
+                              "$ref": "#/definitions/PortablePlaybook/properties/definition/anyOf/0/properties/steps/items/anyOf/0/properties/stepExecution/properties/beforeWork/items/properties/inputMappings/additionalProperties"
+                            },
+                            "default": {}
                           },
-                          "recordId": {
-                            "type": "string",
-                            "maxLength": 1000
-                          },
-                          "expectedUpdatedAt": {
-                            "type": "string",
-                            "maxLength": 1000
+                          "revisionTarget": {
+                            "anyOf": [
+                              {
+                                "$ref": "#/definitions/PortablePlaybook/properties/definition/anyOf/0/properties/teamId"
+                              },
+                              {
+                                "type": "string",
+                                "const": "$inputs"
+                              }
+                            ]
                           }
                         },
                         "required": [
-                          "target",
-                          "fields"
+                          "id",
+                          "module"
                         ],
                         "additionalProperties": false
-                      },
-                      "revisionTarget": {
-                        "anyOf": [
-                          {
-                            "type": "string",
-                            "minLength": 1,
-                            "maxLength": 160,
-                            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._:-]*$"
-                          },
-                          {
-                            "const": "$inputs"
-                          }
-                        ]
                       }
-                    },
-                    "required": [
-                      "id",
-                      "title",
-                      "instruction",
-                      "type"
-                    ],
-                    "additionalProperties": false
+                    ]
                   },
                   "minItems": 1,
                   "maxItems": 32
@@ -888,9 +1391,7 @@
                 "finalOutputMappings": {
                   "type": "object",
                   "additionalProperties": {
-                    "type": "string",
-                    "maxLength": 1000,
-                    "pattern": "^(?:/|$)"
+                    "$ref": "#/definitions/PortablePlaybook/properties/definition/anyOf/0/properties/steps/items/anyOf/0/properties/stepExecution/properties/beforeWork/items/properties/inputMappings/additionalProperties"
                   }
                 }
               },
@@ -900,8 +1401,7 @@
                 "name",
                 "revision",
                 "kind",
-                "steps",
-                "runtime"
+                "steps"
               ],
               "additionalProperties": false
             },
@@ -909,654 +1409,70 @@
               "type": "object",
               "properties": {
                 "runEvaluation": {
-                  "$ref": "#/definitions/PlaybookRunEvaluation"
+                  "$ref": "#/definitions/PortablePlaybook/properties/definition/anyOf/0/properties/runEvaluation"
+                },
+                "teamId": {
+                  "$ref": "#/definitions/PortablePlaybook/properties/definition/anyOf/0/properties/teamId"
                 },
                 "schemaVersion": {
-                  "type": "number",
-                  "const": 1
+                  "$ref": "#/definitions/PortablePlaybook/properties/definition/anyOf/0/properties/schemaVersion"
                 },
                 "runtime": {
-                  "type": "object",
-                  "properties": {
-                    "targets": {
-                      "type": "array",
-                      "items": {
-                        "type": "string",
-                        "enum": [
-                          "gabriel",
-                          "openai-sdk",
-                          "openai-hosted",
-                          "claude-managed",
-                          "google-adk",
-                          "gemini-hosted"
-                        ]
-                      },
-                      "minItems": 1,
-                      "maxItems": 6,
-                      "default": [
-                        "gabriel"
-                      ]
-                    },
-                    "agent": {
-                      "type": "object",
-                      "properties": {
-                        "instructions": {
-                          "type": "string",
-                          "minLength": 1,
-                          "maxLength": 12000
-                        },
-                        "models": {
-                          "type": "object",
-                          "additionalProperties": {
-                            "type": "string",
-                            "maxLength": 160,
-                            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
-                          },
-                          "propertyNames": {
-                            "enum": [
-                              "gabriel",
-                              "openai-sdk",
-                              "openai-hosted",
-                              "claude-managed",
-                              "google-adk",
-                              "gemini-hosted"
-                            ]
-                          }
-                        },
-                        "role": {
-                          "type": "string",
-                          "minLength": 1,
-                          "maxLength": 160
-                        }
-                      },
-                      "required": [
-                        "instructions",
-                        "models",
-                        "role"
-                      ],
-                      "additionalProperties": false
-                    },
-                    "input": {
-                      "type": "object",
-                      "properties": {
-                        "type": {
-                          "type": "string",
-                          "const": "object"
-                        }
-                      },
-                      "required": [
-                        "type"
-                      ],
-                      "additionalProperties": true
-                    },
-                    "output": {
-                      "type": "object",
-                      "properties": {
-                        "type": {
-                          "type": "string",
-                          "const": "object"
-                        }
-                      },
-                      "required": [
-                        "type"
-                      ],
-                      "additionalProperties": true
-                    },
-                    "skills": {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "properties": {
-                          "id": {
-                            "type": "string",
-                            "maxLength": 160,
-                            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
-                          },
-                          "source": {
-                            "anyOf": [
-                              {
-                                "type": "object",
-                                "properties": {
-                                  "kind": {
-                                    "type": "string",
-                                    "const": "github"
-                                  },
-                                  "owner": {
-                                    "type": "string",
-                                    "pattern": "^[a-zA-Z0-9-]{1,39}$"
-                                  },
-                                  "repository": {
-                                    "type": "string",
-                                    "pattern": "^[a-zA-Z0-9_][a-zA-Z0-9_.-]{0,99}$"
-                                  },
-                                  "commit": {
-                                    "type": "string",
-                                    "pattern": "^[0-9a-f]{40}$"
-                                  },
-                                  "path": {
-                                    "type": "string",
-                                    "maxLength": 200,
-                                    "pattern": "^[a-zA-Z0-9_][a-zA-Z0-9_.-]*(?:\\/[a-zA-Z0-9_][a-zA-Z0-9_.-]*)*$"
-                                  }
-                                },
-                                "required": [
-                                  "kind",
-                                  "owner",
-                                  "repository",
-                                  "commit",
-                                  "path"
-                                ],
-                                "additionalProperties": false
-                              },
-                              {
-                                "type": "object",
-                                "properties": {
-                                  "kind": {
-                                    "type": "string",
-                                    "const": "npm"
-                                  },
-                                  "package": {
-                                    "type": "object",
-                                    "properties": {
-                                      "registry": {
-                                        "type": "string",
-                                        "maxLength": 300,
-                                        "format": "uri",
-                                        "default": "https://registry.npmjs.org/"
-                                      },
-                                      "name": {
-                                        "type": "string",
-                                        "maxLength": 214,
-                                        "pattern": "^@[a-z0-9][a-z0-9._-]*\\/[a-z0-9][a-z0-9._-]*$"
-                                      },
-                                      "version": {
-                                        "type": "string",
-                                        "maxLength": 100,
-                                        "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(?:-[0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*)?$"
-                                      },
-                                      "integrity": {
-                                        "type": "string",
-                                        "pattern": "^sha512-[A-Za-z0-9+/]{86}==$"
-                                      }
-                                    },
-                                    "required": [
-                                      "name",
-                                      "version",
-                                      "integrity"
-                                    ],
-                                    "additionalProperties": false
-                                  },
-                                  "path": {
-                                    "type": "string",
-                                    "maxLength": 200,
-                                    "pattern": "^[a-zA-Z0-9_][a-zA-Z0-9_.-]*(?:\\/[a-zA-Z0-9_][a-zA-Z0-9_.-]*)*$"
-                                  }
-                                },
-                                "required": [
-                                  "kind",
-                                  "package"
-                                ],
-                                "additionalProperties": false
-                              }
-                            ]
-                          },
-                          "digest": {
-                            "type": "string",
-                            "pattern": "^[a-f0-9]{64}$"
-                          }
-                        },
-                        "required": [
-                          "id",
-                          "source",
-                          "digest"
-                        ],
-                        "additionalProperties": false
-                      },
-                      "maxItems": 8,
-                      "default": []
-                    },
-                    "scripts": {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "properties": {
-                          "id": {
-                            "type": "string",
-                            "maxLength": 160,
-                            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
-                          },
-                          "skill": {
-                            "type": "string",
-                            "maxLength": 160,
-                            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
-                          },
-                          "path": {
-                            "type": "string",
-                            "maxLength": 200,
-                            "pattern": "^[a-zA-Z0-9_][a-zA-Z0-9_.-]*(?:\\/[a-zA-Z0-9_][a-zA-Z0-9_.-]*)*$"
-                          },
-                          "interpreter": {
-                            "type": "string",
-                            "enum": [
-                              "node",
-                              "python"
-                            ]
-                          },
-                          "event": {
-                            "type": "string",
-                            "enum": [
-                              "BeforeTask",
-                              "AfterTask",
-                              "tool"
-                            ]
-                          },
-                          "input": {
-                            "type": "object",
-                            "properties": {
-                              "type": {
-                                "type": "string",
-                                "const": "object"
-                              }
-                            },
-                            "required": [
-                              "type"
-                            ],
-                            "additionalProperties": true
-                          },
-                          "output": {
-                            "type": "object",
-                            "properties": {
-                              "type": {
-                                "type": "string",
-                                "const": "object"
-                              }
-                            },
-                            "required": [
-                              "type"
-                            ],
-                            "additionalProperties": true
-                          },
-                          "timeoutSeconds": {
-                            "type": "integer",
-                            "minimum": 1,
-                            "maximum": 120,
-                            "default": 30
-                          }
-                        },
-                        "required": [
-                          "id",
-                          "path",
-                          "interpreter",
-                          "event",
-                          "input",
-                          "output"
-                        ],
-                        "additionalProperties": false
-                      },
-                      "maxItems": 20,
-                      "default": []
-                    },
-                    "tools": {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "properties": {
-                          "id": {
-                            "type": "string",
-                            "maxLength": 160,
-                            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
-                          },
-                          "requirement": {
-                            "type": "string",
-                            "maxLength": 160,
-                            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
-                          },
-                          "operation": {
-                            "type": "string",
-                            "maxLength": 160,
-                            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
-                          },
-                          "effect": {
-                            "type": "string",
-                            "enum": [
-                              "read",
-                              "write",
-                              "process"
-                            ]
-                          },
-                          "input": {
-                            "type": "object",
-                            "properties": {
-                              "type": {
-                                "type": "string",
-                                "const": "object"
-                              }
-                            },
-                            "required": [
-                              "type"
-                            ],
-                            "additionalProperties": true
-                          },
-                          "output": {
-                            "type": "object",
-                            "properties": {
-                              "type": {
-                                "type": "string",
-                                "const": "object"
-                              }
-                            },
-                            "required": [
-                              "type"
-                            ],
-                            "additionalProperties": true
-                          }
-                        },
-                        "required": [
-                          "id",
-                          "requirement",
-                          "operation",
-                          "effect",
-                          "input",
-                          "output"
-                        ],
-                        "additionalProperties": false
-                      },
-                      "maxItems": 30,
-                      "default": []
-                    },
-                    "delegation": {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "properties": {
-                          "id": {
-                            "type": "string",
-                            "maxLength": 160,
-                            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
-                          },
-                          "playbook": {
-                            "type": "string",
-                            "maxLength": 160,
-                            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
-                          },
-                          "mode": {
-                            "type": "string",
-                            "enum": [
-                              "tool",
-                              "handoff"
-                            ]
-                          },
-                          "fields": {
-                            "type": "array",
-                            "items": {
-                              "type": "string",
-                              "maxLength": 160,
-                              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
-                            },
-                            "maxItems": 30,
-                            "default": []
-                          }
-                        },
-                        "required": [
-                          "id",
-                          "playbook",
-                          "mode"
-                        ],
-                        "additionalProperties": false
-                      },
-                      "maxItems": 20,
-                      "default": []
-                    },
-                    "execution": {
-                      "type": "object",
-                      "properties": {
-                        "profile": {
-                          "type": "string",
-                          "enum": [
-                            "text",
-                            "sandbox",
-                            "realtime"
-                          ]
-                        },
-                        "voice": {
-                          "type": "string",
-                          "enum": [
-                            "native",
-                            "transcribed"
-                          ]
-                        },
-                        "retainTranscript": {
-                          "type": "boolean",
-                          "default": false
-                        }
-                      },
-                      "required": [
-                        "profile"
-                      ],
-                      "additionalProperties": false,
-                      "default": {
-                        "profile": "text"
-                      }
-                    },
-                    "guardrails": {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "properties": {
-                          "phase": {
-                            "type": "string",
-                            "enum": [
-                              "input",
-                              "beforeTool",
-                              "output"
-                            ]
-                          },
-                          "tool": {
-                            "type": "string",
-                            "maxLength": 160,
-                            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
-                          },
-                          "schema": {
-                            "type": "object",
-                            "properties": {
-                              "type": {
-                                "type": "string",
-                                "const": "object"
-                              }
-                            },
-                            "required": [
-                              "type"
-                            ],
-                            "additionalProperties": true
-                          }
-                        },
-                        "required": [
-                          "phase",
-                          "schema"
-                        ],
-                        "additionalProperties": false
-                      },
-                      "maxItems": 20,
-                      "default": []
-                    },
-                    "approvals": {
-                      "type": "object",
-                      "properties": {
-                        "protectedEffects": {
-                          "type": "string",
-                          "const": "rehearse-and-approve"
-                        }
-                      },
-                      "required": [
-                        "protectedEffects"
-                      ],
-                      "additionalProperties": false,
-                      "default": {
-                        "protectedEffects": "rehearse-and-approve"
-                      }
-                    },
-                    "session": {
-                      "type": "string",
-                      "enum": [
-                        "run",
-                        "conversation"
-                      ],
-                      "default": "run"
-                    },
-                    "tracing": {
-                      "type": "string",
-                      "const": "metadata",
-                      "default": "metadata"
-                    }
-                  },
-                  "required": [
-                    "agent",
-                    "input",
-                    "output"
-                  ],
-                  "additionalProperties": false
+                  "$ref": "#/definitions/PortablePlaybook/properties/definition/anyOf/0/properties/runtime"
                 },
                 "key": {
-                  "type": "string",
-                  "minLength": 1,
-                  "maxLength": 160,
-                  "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._:-]*$"
+                  "$ref": "#/definitions/PortablePlaybook/properties/definition/anyOf/0/properties/teamId"
                 },
                 "name": {
-                  "type": "string",
-                  "minLength": 1,
-                  "maxLength": 160
+                  "$ref": "#/definitions/PortablePlaybook/properties/definition/anyOf/0/properties/name"
                 },
                 "revision": {
-                  "type": "integer",
-                  "exclusiveMinimum": 0
+                  "$ref": "#/definitions/PortablePlaybook/properties/definition/anyOf/0/properties/revision"
+                },
+                "skillMode": {
+                  "$ref": "#/definitions/PortablePlaybook/properties/definition/anyOf/0/properties/skillMode"
                 },
                 "inputs": {
-                  "type": "array",
-                  "items": {
-                    "type": "object",
-                    "properties": {
-                      "key": {
-                        "type": "string",
-                        "minLength": 1,
-                        "maxLength": 160,
-                        "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._:-]*$"
-                      },
-                      "label": {
-                        "type": "string",
-                        "minLength": 1,
-                        "maxLength": 160
-                      },
-                      "required": {
-                        "type": "boolean"
-                      }
-                    },
-                    "required": [
-                      "key",
-                      "label",
-                      "required"
-                    ],
-                    "additionalProperties": false
-                  },
-                  "maxItems": 50,
-                  "default": []
+                  "$ref": "#/definitions/PortablePlaybook/properties/definition/anyOf/0/properties/inputs"
+                },
+                "fileInput": {
+                  "$ref": "#/definitions/PortablePlaybook/properties/definition/anyOf/0/properties/fileInput"
                 },
                 "requirements": {
-                  "type": "array",
-                  "items": {
-                    "type": "object",
-                    "properties": {
-                      "id": {
-                        "type": "string",
-                        "minLength": 1,
-                        "maxLength": 160,
-                        "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._:-]*$"
-                      },
-                      "label": {
-                        "type": "string",
-                        "minLength": 1,
-                        "maxLength": 120
-                      },
-                      "context": {
-                        "type": "string",
-                        "enum": [
-                          "personal",
-                          "app"
-                        ]
-                      },
-                      "providers": {
-                        "type": "array",
-                        "items": {
-                          "type": "string",
-                          "minLength": 1,
-                          "maxLength": 160,
-                          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._:-]*$"
-                        },
-                        "minItems": 1,
-                        "maxItems": 100
-                      },
-                      "operations": {
-                        "type": "array",
-                        "items": {
-                          "type": "string",
-                          "minLength": 1,
-                          "maxLength": 160,
-                          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._:-]*$"
-                        },
-                        "minItems": 1,
-                        "maxItems": 50
-                      },
-                      "optional": {
-                        "type": "boolean",
-                        "default": false
-                      },
-                      "appId": {
-                        "type": "string",
-                        "minLength": 1,
-                        "maxLength": 160,
-                        "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._:-]*$"
-                      }
-                    },
-                    "required": [
-                      "id",
-                      "label",
-                      "context",
-                      "providers",
-                      "operations"
-                    ],
-                    "additionalProperties": false
-                  },
-                  "maxItems": 30,
-                  "default": []
+                  "$ref": "#/definitions/PortablePlaybook/properties/definition/anyOf/0/properties/requirements"
                 },
                 "outputFields": {
-                  "type": "array",
-                  "items": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 160,
-                    "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._:-]*$"
-                  },
-                  "maxItems": 100,
-                  "default": []
+                  "$ref": "#/definitions/PortablePlaybook/properties/definition/anyOf/0/properties/outputFields"
+                },
+                "outputModality": {
+                  "$ref": "#/definitions/PortablePlaybook/properties/definition/anyOf/0/properties/outputModality"
+                },
+                "outputDisplayFormat": {
+                  "$ref": "#/definitions/PortablePlaybook/properties/definition/anyOf/0/properties/outputDisplayFormat"
+                },
+                "evaluationSubjectInputs": {
+                  "$ref": "#/definitions/PortablePlaybook/properties/definition/anyOf/0/properties/evaluationSubjectInputs"
+                },
+                "replacesCommand": {
+                  "$ref": "#/definitions/PortablePlaybook/properties/definition/anyOf/0/properties/replacesCommand"
                 },
                 "kind": {
                   "type": "string",
                   "const": "goal"
                 },
                 "objective": {
-                  "type": "string",
-                  "minLength": 1,
-                  "maxLength": 12000
+                  "$ref": "#/definitions/PortablePlaybook/properties/definition/anyOf/0/properties/steps/items/anyOf/0/properties/instruction"
                 },
                 "completionCriteria": {
-                  "type": "string",
-                  "minLength": 1,
-                  "maxLength": 12000
+                  "$ref": "#/definitions/PortablePlaybook/properties/definition/anyOf/0/properties/steps/items/anyOf/0/properties/instruction"
                 },
                 "allowedSkills": {
                   "type": "array",
-                  "maxItems": 0
+                  "items": {
+                    "$ref": "#/definitions/PortablePlaybook/properties/definition/anyOf/0/properties/teamId"
+                  },
+                  "maxItems": 30,
+                  "default": []
                 },
                 "limits": {
                   "type": "object",
@@ -1604,13 +1520,31 @@
                 "allowedPlaybooks": {
                   "type": "array",
                   "items": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 160,
-                    "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._:-]*$"
+                    "$ref": "#/definitions/PortablePlaybook/properties/definition/anyOf/0/properties/teamId"
                   },
                   "maxItems": 30,
                   "default": []
+                },
+                "procedureRef": {
+                  "type": "object",
+                  "properties": {
+                    "key": {
+                      "$ref": "#/definitions/PortablePlaybook/properties/definition/anyOf/0/properties/teamId"
+                    },
+                    "revision": {
+                      "type": "integer",
+                      "exclusiveMinimum": 0
+                    },
+                    "sourceRunId": {
+                      "$ref": "#/definitions/PortablePlaybook/properties/definition/anyOf/0/properties/teamId"
+                    }
+                  },
+                  "required": [
+                    "key",
+                    "revision",
+                    "sourceRunId"
+                  ],
+                  "additionalProperties": false
                 }
               },
               "required": [
@@ -1620,125 +1554,29 @@
                 "revision",
                 "kind",
                 "objective",
-                "completionCriteria",
-                "runtime"
+                "completionCriteria"
               ],
               "additionalProperties": false
             }
           ]
         },
         "skill": {
-          "type": "string",
-          "maxLength": 71,
-          "pattern": "^(?:\\.|skills\\/[a-z0-9]+(?:-[a-z0-9]+)*)$"
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "."
+            },
+            {
+              "type": "string",
+              "maxLength": 71,
+              "pattern": "^skills\\/[a-z0-9]+(?:-[a-z0-9]+)*$"
+            }
+          ]
         }
       },
       "required": [
         "schemaVersion",
         "definition"
-      ],
-      "additionalProperties": false
-    },
-    "PlaybookRunEvaluation": {
-      "type": "object",
-      "properties": {
-        "checks": {
-          "type": "array",
-          "description": "Each check has a unique ID within the playbook.",
-          "minItems": 1,
-          "maxItems": 24,
-          "items": {
-            "oneOf": [
-              {
-                "type": "object",
-                "properties": {
-                  "id": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 80
-                  },
-                  "required": {
-                    "type": "boolean",
-                    "default": true
-                  },
-                  "type": {
-                    "const": "output_contains"
-                  },
-                  "value": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 500
-                  }
-                },
-                "required": [
-                  "id",
-                  "type",
-                  "value"
-                ],
-                "additionalProperties": false
-              },
-              {
-                "type": "object",
-                "properties": {
-                  "id": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 80
-                  },
-                  "required": {
-                    "type": "boolean",
-                    "default": true
-                  },
-                  "type": {
-                    "const": "output_present"
-                  },
-                  "field": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 500
-                  }
-                },
-                "required": [
-                  "id",
-                  "type",
-                  "field"
-                ],
-                "additionalProperties": false
-              },
-              {
-                "type": "object",
-                "properties": {
-                  "id": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 80
-                  },
-                  "required": {
-                    "type": "boolean",
-                    "default": true
-                  },
-                  "type": {
-                    "const": "artifact_exists"
-                  },
-                  "kind": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 500
-                  }
-                },
-                "required": [
-                  "id",
-                  "type",
-                  "kind"
-                ],
-                "additionalProperties": false
-              }
-            ]
-          }
-        }
-      },
-      "required": [
-        "checks"
       ],
       "additionalProperties": false
     }

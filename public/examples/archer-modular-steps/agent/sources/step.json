@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "definition": {
+    "title": "Confirm permission to use selected sources",
+    "outputFields": {
+      "selected_sources": "/selected_sources"
+    },
+    "requiresApproval": true,
+    "type": "review",
+    "review": {
+      "kind": "source_permission",
+      "candidates": "/evidence/images",
+      "maxSelections": 6
+    }
+  },
+  "processing": {
+    "scripts": []
+  }
+}

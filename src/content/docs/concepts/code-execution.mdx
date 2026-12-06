@@ -34,3 +34,16 @@ if (typeof input?.from !== 'string' || Number.isNaN(Date.parse(input.from))) {
 A nonzero exit stops progression. Treat inability to verify compute as a setup issue and a lost or uncertain invocation as a review issue. Code execution limits which data and capabilities a program can use. Rehearsal separately demonstrates how a proposed action behaves under a test binding before review.
 
 See [the hook declaration](../hooks/#declare-a-packaged-lifecycle-hook), [sandbox rehearsal](../sandbox-rehearsal/), and [package installation](../packaging/), and [Standard Agent Specification’s isolated code execution](https://standardagentspec.org/0.2.0/specification/threads/code-execution/).
+
+## Fixed work, model work and uncertainty
+
+An authored `type: "script"` step performs fixed work using `stepExecution.work`. Before/after scripts are checks around work. Model-callable `event: "tool"` scripts are separate: the model may choose when to call them. A visible hook badge or command string alone is not evidence that a command ran.
+
+Deterministic code follows a pinned implementation for given inputs and environment. Model reasoning may vary. Human choices and live source changes supply additional inputs. Gabriel can enforce fixed mappings, schemas, review and receipts around that variable work; the entire workflow does not suddenly become deterministic because one script ran.
+
+Generated legacy local runners now return exit 4 with a waiting state when the workflow requires human review. They do not execute cached/promoted code past that boundary. Cached execution timestamps are not verification; review the code, pin its revision and run evals before adoption. Remote MCP errors and `isError` results fail the runner instead of being recorded as success.
+
+
+## Code owned by a step
+
+A module declares its fixed work and checks in step.json and hooks/hooks.json. Source lives in that step’s processing/scripts folder. The loader namespaces declarations and the existing broker executes the pinned files on isolated compute. The Markdown files explain work without granting execution or approval. See [Modular steps](../modular-steps/).

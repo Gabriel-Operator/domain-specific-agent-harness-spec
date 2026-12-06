@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "beforeWork": [],
+  "afterWork": [
+    {
+      "scriptId": "check-brand",
+      "inputMappings": {
+        "evidence": "/input/evidence",
+        "brand": "/output/brand_draft"
+      }
+    }
+  ]
+}

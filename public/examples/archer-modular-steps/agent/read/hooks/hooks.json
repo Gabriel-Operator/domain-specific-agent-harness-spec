@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "beforeWork": [
+    {
+      "scriptId": "check-url",
+      "inputMappings": {
+        "url": "/input/url"
+      }
+    }
+  ],
+  "afterWork": [
+    {
+      "scriptId": "check-evidence",
+      "inputMappings": {
+        "source": "/output/source",
+        "evidence": "/output/evidence"
+      }
+    }
+  ]
+}
