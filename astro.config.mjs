@@ -10,6 +10,12 @@ const REPOSITORY = 'https://github.com/Gabriel-Operator/domain-specific-agent-ha
 const SITE_URL = process.env.SITE_URL || undefined;
 const SITE_BASE = process.env.SITE_BASE || undefined;
 
+// Crawlers ignore relative image URLs and otherwise pick the first image on the page (a provider mark).
+const SOCIAL_IMAGE_ORIGIN = (SITE_URL || 'https://gabriel-operator.github.io').replace(/\/$/, '');
+const SOCIAL_IMAGE_BASE = (SITE_BASE || '').replace(/\/$/, '');
+const SOCIAL_IMAGE = `${SOCIAL_IMAGE_ORIGIN}${SOCIAL_IMAGE_BASE}/harness-readme-banner.webp`;
+const SOCIAL_IMAGE_ALT = 'Domain-Specific Agent Harness Spec';
+
 /** @param {string[]} slugs */
 const conceptLinks = (slugs) => slugs.map((slug) => ({ slug: `concepts/${slug}` }));
 
@@ -41,7 +47,16 @@ export default defineConfig({
 				ThemeSelect: './src/components/ThemeToggle.astro',
 			},
 			// Lets the styles hide animated parts before they scroll into view, and only when scripts run.
-			head: [{ tag: 'script', content: "document.documentElement.classList.add('ps-js')" }],
+			head: [
+				{ tag: 'script', content: "document.documentElement.classList.add('ps-js')" },
+				{ tag: 'meta', attrs: { property: 'og:image', content: SOCIAL_IMAGE } },
+				{ tag: 'meta', attrs: { property: 'og:image:type', content: 'image/webp' } },
+				{ tag: 'meta', attrs: { property: 'og:image:width', content: '1600' } },
+				{ tag: 'meta', attrs: { property: 'og:image:height', content: '533' } },
+				{ tag: 'meta', attrs: { property: 'og:image:alt', content: SOCIAL_IMAGE_ALT } },
+				{ tag: 'meta', attrs: { name: 'twitter:image', content: SOCIAL_IMAGE } },
+				{ tag: 'meta', attrs: { name: 'twitter:image:alt', content: SOCIAL_IMAGE_ALT } },
+			],
 			sidebar: [
 				{ label: 'Overview', link: '/', attrs: { 'data-primary-nav': '' } },
 				{
